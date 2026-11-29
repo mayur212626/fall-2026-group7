@@ -1,10 +1,8 @@
 # SynthAug-Bench
 
-**When does diffusion-based synthetic data augmentation help classification, object detection, and image captioning?**
+**When do diffusion-generated images help few-shot image classifiers?**
 
-SynthAug-Bench is a reproducible benchmark of when synthetic training images help computer vision models. It compares conventional augmentation, GANs, diffusion models trained from scratch, and pretrained Stable Diffusion with and without adaptation. The comparison spans few-shot, long-tail, fine-grained, and medical classification datasets, four CNN and Transformer classifiers, and object detection and image captioning on MS COCO 2017.
-
-The project is built in stages. Stage 1 covers CIFAR-100 with 5, 10, 20, and 50 images per class and the full training set, on ResNet-50 and ViT-B/16, comparing real-only training, RandAugment, pretrained Stable Diffusion (alone and combined with RandAugment), and LoRA-adapted Stable Diffusion. The full plan and all stages are in [proposal.md](proposal.md).
+SynthAug-Bench is a reproducible benchmark of when generated training images help image classifiers, compared with conventional augmentation at matched training cost. ResNet-50, ViT-B/16 and ConvNeXt-T are trained from ImageNet weights and from random initialization on CIFAR-100 with 5 to 50 images per class (and the full set), then the study is repeated on Flowers-102 (fine-grained) and HAM10000 (medical). Four generated sets (Stable Diffusion 1.5 class prompts, LoRA-adapted Stable Diffusion, Stable Diffusion img2img and StyleGAN2-ADA) are compared with six conventional augmentations (RandAugment, TrivialAugment, AutoAugment, AugMix, Mixup, CutMix). Every comparison is paired over three to five training seeds, and the test set is scored once per run.
 
 Data Science Capstone (DATS 6501), The George Washington University, Fall 2026. Advisor: Dr. Amir Jafari.
 
@@ -12,14 +10,16 @@ Team (two students): Mayur Patil and Manoj Kodihalli Venkatesh.
 
 ## Status
 
-Stage 1 is in progress:
+All experiments are finished and merged (technical freeze, 2026-11-22): 2,968 training runs, at least 916 GPU hours, 365 unit tests in CI.
 
-- Done: the CIFAR-100 split manifest, the training runner with resume and validation-only checkpoint selection, the metrics and tests, the learning-rate and step-budget pilots for both initializations, the real-only and RandAugment baselines for both initializations (120 runs, ImageNet-pretrained and random; tables and figures in the LaTeX report), and the FID and Improved Precision & Recall tool.
-- Done: the Stable Diffusion 1.5 class-prompt pool (45,000 images) and one LoRA-adapted pool per data budget (53,500 images), scored with FID and Improved Precision & Recall, and the `sd_prompt` and `sd_lora` runs for both initializations (120 runs); tables and figures in the LaTeX report.
-- Done: SD + RandAugment for the ImageNet-pretrained arm (30 runs), an error analysis from the stored validation predictions (per-class and per-superclass recall change, confusions, bootstrap intervals, sign tests), and training seeds 3 and 4 for the main pretrained cells (48 runs).
-- Next: SD + RandAugment for the random-initialization arm, the one-time test-set evaluation, and Stage 2.
+- Stage 1: CIFAR-100, real-only, RandAugment, class-prompt and LoRA images, class-prompt images with RandAugment, SD-only training, both initializations, test set scored.
+- Stage 2: stronger and stacked conventional augmentation, mixing ratios, ConvNeXt-T, img2img and StyleGAN2-ADA sets, ensembles, generated-set quality (FID, precision, recall) against usefulness.
+- Stage 3: Flowers-102 and HAM10000 (balanced accuracy), class-prompt and LoRA images, with a memorization check of every LoRA pool before training.
+- Main result: generated images help pretrained classifiers and add to conventional augmentation, but lose to it from random initialization, and on Flowers-102 and HAM10000 they do not beat the best conventional augmentation.
+- Paper: written, all sections ([research_paper/Latex](research_paper/Latex)); report in [reports/Latex_report](reports/Latex_report); weekly progress in [reports/Progress_Report](reports/Progress_Report/Progress_Report.md).
+- Next: journal template and submission, final presentation, poster and videos (due 2026-12-08).
 
-The run matrix in `src/component/configs/run_matrix.csv` lists every Stage 1 run and its status. Documentation: [setup](src/docs/setup.md), [data splits](src/docs/data-splits.md), [training and results](src/docs/training.md), [generated-image quality](src/docs/image-quality.md), [synthetic data](src/docs/synthetic-data.md).
+Documentation: [setup](src/docs/setup.md), [data splits](src/docs/data-splits.md), [training and results](src/docs/training.md), [generated-image quality](src/docs/image-quality.md), [synthetic data](src/docs/synthetic-data.md), [Stage 3](src/docs/stage3.md).
 
 ## Repository layout
 
