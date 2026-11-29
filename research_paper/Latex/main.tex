@@ -1,34 +1,32 @@
-% SynthAug-Bench paper.
-% Journal-neutral draft: plain article class, one file per section in sections/.
-% Moving to the chosen journal's template means swapping the class, the front matter and the
-% bibliography style; the section files stay as they are.
+% SynthAug-Bench paper, prepared for the International Journal of Computer Vision (Springer Nature
+% sn-jnl class, Basic Springer Nature reference style: author-year citations, alphabetical references).
+% One file per section in sections/; the submission package flattens them into one .tex file.
 % Tables and figures are read from the report (reports/Latex_report/), so each exists once.
 % Compile from this folder: pdflatex main, bibtex main, pdflatex main, pdflatex main.
 
-\documentclass[11pt]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[margin=1in]{geometry}
+\documentclass[pdflatex,sn-basic]{sn-jnl}
+
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{float}
 \usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-
 \usepackage{adjustbox}
 \usepackage{etoolbox}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
-% The generated tables were sized for the report; shrink any tabular that is wider than the text.
+% The class wraps every table in threeparttable; the generated tables are plain, so use LaTeX's
+% own table environment (kept by the class as tableorg).
+\let\table\tableorg
+\let\endtable\endtableorg
+% The generated tables were sized for the report; shrink any tabular that is wider than its column.
 \BeforeBeginEnvironment{tabular}{\begin{adjustbox}{max width=\linewidth}}
 \AfterEndEnvironment{tabular}{\end{adjustbox}}
 
 \graphicspath{{../../reports/Latex_report/fig/}{Fig/}}
 \newcommand{\tabledir}{../../reports/Latex_report/tables}
 
-% Inputs a generated table when it exists, otherwise prints a visible placeholder, so the draft
-% compiles before every result is on main.
+% Inputs a generated table when it exists, otherwise prints a visible placeholder.
 \newcommand{\resulttable}[1]{%
   \IfFileExists{\tabledir/#1.tex}{\input{\tabledir/#1.tex}}{%
     \begin{center}\fbox{\parbox{0.9\linewidth}{\centering\small\textcolor{red}{%
@@ -37,22 +35,22 @@
 % Compact tables written by make_tables.py (one table per study, both initializations).
 \newcommand{\papertable}[1]{\input{tables/paper_#1.tex}}
 
-% Marks text still to be written; remove every \todo before submission.
-\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
-
-\title{SynthAug-Bench: When Does Synthetic Data Augmentation Help Image Classification?}
-% TODO: final title once the main claim is fixed (candidate: the initialization sign flip).
-\author{%
-  Mayur Patil \and Manoj Kodihalli Venkatesh\\
-  Data Science Program, The George Washington University
-  % TODO: decide author order, the supervisor's role (co-author or acknowledgment) and emails.
-}
-\date{}
-
 \begin{document}
+
+\title[Diffusion-generated images for few-shot classifiers]{When Do Diffusion-Generated Images Help Few-Shot Image Classifiers?}
+
+\author*[1]{\fnm{Mayur} \sur{Patil}}\email{mayur.patil@gwu.edu}
+\author[1]{\fnm{Manoj} \sur{Kodihalli Venkatesh}}
+\author[1]{\fnm{Amir} \sur{Jafari}}
+
+\affil*[1]{\orgdiv{Data Science Program}, \orgname{The George Washington University}, \orgaddress{\city{Washington}, \state{DC}, \country{USA}}}
+
+\abstract{\input{sections/abstract}}
+
+\keywords{synthetic training data, diffusion models, few-shot image classification, data augmentation, generated-image quality, benchmark}
+
 \maketitle
 
-\input{sections/abstract}
 \input{sections/introduction}
 \input{sections/related_work}
 \input{sections/method}
@@ -62,10 +60,26 @@
 \input{sections/limitations}
 \input{sections/conclusion}
 
-\bibliographystyle{IEEEtran}
-\bibliography{references}
+\bmhead{Acknowledgements}
+The cloud computing used in this work (NVIDIA A10G instances on Amazon Web Services) was provided by the Data Science Program, The George Washington University.
 
-\appendix
+\section*{Declarations}
+
+\begin{itemize}
+\item \textbf{Funding.} No funding was received for this work.
+\item \textbf{Competing interests.} The authors have no competing interests to declare that are relevant to the content of this article.
+\item \textbf{Ethics approval and consent to participate.} Not applicable. The study uses only publicly available datasets (CIFAR-100, Flowers-102 and HAM10000); no new data were collected from human participants or animals.
+\item \textbf{Consent for publication.} Not applicable.
+\item \textbf{Data availability.} CIFAR-100, Flowers-102 and HAM10000 are publicly available from their original sources \citep{krizhevsky2009learning,nilsback2008automated,tschandl2018ham10000}. The split manifests with their seeds, the records of every generated image set, the per-run results and the result tables are in the code repository.
+\item \textbf{Materials availability.} Not applicable.
+\item \textbf{Code availability.} The code, configurations and tests are available at \url{https://github.com/mayur212626/fall-2026-group7}.
+\item \textbf{Author contributions.} Mayur Patil: methodology, software (data splits, training pipeline and baselines), investigation and formal analysis (Stage 1 runs, SD-only training, uncertainty intervals, generated-image quality, StyleGAN2-ADA set, HAM10000 including its LoRA runs), writing (review and editing). Manoj Kodihalli Venkatesh: methodology, software, investigation and formal analysis (Stable Diffusion and LoRA sets, img2img set, ensembles and stacked augmentation, the sign-flip and quality-versus-usefulness analyses, Flowers-102, the Stage 3 LoRA follow-up with its memorization checks), writing (original draft). Amir Jafari: supervision and review. All authors read and approved the final manuscript.
+\end{itemize}
+
+\begin{appendices}
 \input{sections/appendix}
+\end{appendices}
+
+\bibliography{references}
 
 \end{document}
