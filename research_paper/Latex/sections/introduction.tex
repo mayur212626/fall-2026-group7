@@ -3,21 +3,21 @@
 
 Labelled images are expensive, while a text-to-image model produces as many as one asks for, each with its
 label. Adding generated images to a small real training set is therefore an obvious way to make up for scarce
-data, and it often helps~\cite{he2023synthetic,trabucco2024effective,azizi2023synthetic}. But a generated image
+data, and it often helps~\citep{he2023synthetic,trabucco2024effective,azizi2023synthetic}. But a generated image
 stands in for a real one only if it shows what the class looks like in the target data, and generated images
 differ from real ones in style, detail and sometimes content. Whether adding them helps depends on the setting,
 and the practical question is when.
 
 Two things are known. Generated images help most when real data is scarce, and the gain shrinks as real data
-grows~\cite{he2023synthetic}. And generator-quality measures such as FID predict poorly how useful generated
-images are for training a classifier~\cite{ravuri2019classification}, also for diffusion-based
-augmentation~\cite{li2026diffusion}. Less is known about which generated set to use, how generated images
+grows~\citep{he2023synthetic}. And generator-quality measures such as FID predict poorly how useful generated
+images are for training a classifier~\citep{ravuri2019classification}, also for diffusion-based
+augmentation~\citep{li2026diffusion}. Less is known about which generated set to use, how generated images
 compare with conventional augmentation, which costs almost nothing, and whether the answer depends on how the
-classifier is initialized. A recent systematic study of diffusion-based augmentation~\cite{li2026diffusion}
+classifier is initialized. A recent systematic study of diffusion-based augmentation~\citep{li2026diffusion}
 starts from ImageNet weights for some datasets and trains from scratch on others, so it cannot separate the two,
 and it has no RandAugment control.
 
-We address these questions in a controlled benchmark. On CIFAR-100~\cite{krizhevsky2009learning} with 5 to 50
+We address these questions in a controlled benchmark. On CIFAR-100~\citep{krizhevsky2009learning} with 5 to 50
 real images per class and the full training set, ResNet-50, ViT-B/16 and ConvNeXt-T are trained from ImageNet
 weights and from random initialization, under real-only training, six conventional augmentations, and four
 generated sets: Stable Diffusion with class prompts, Stable Diffusion with a LoRA adapter fitted to each budget's
@@ -29,7 +29,7 @@ domain.
 
 \paragraph{Findings.}
 With pretrained classifiers and 5 images per class, class-prompt images raise CIFAR-100 test accuracy by 11.3
-points for ResNet-50 and 14.2 for ViT-B/16, in line with earlier work~\cite{he2023synthetic}. From random
+points for ResNet-50 and 14.2 for ViT-B/16, in line with earlier work~\citep{he2023synthetic}. From random
 initialization the same images still help over real-only training but lose to RandAugment in 9 of 10 cells, and
 ConvNeXt-T shows the same flip. Generated images add to conventional augmentation rather than replace it:
 stacked on a policy and at five generated images per real image, the best generated-image condition beats the

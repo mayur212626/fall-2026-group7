@@ -49,7 +49,7 @@ From random initialization the same images lose to RandAugment
 (Table~\ref{tab:paper-stage1}). They still improve on real-only training, a gain in all 10
 cells (+1.5 to +8.7 points), but class-prompt images minus RandAugment is a loss in 9 of 10 cells and
 inconclusive in the tenth (ResNet-50 at 50 images per class, $-0.2 \pm 2.2$). The LoRA set behaves the same
-way (9 losses, 1 inconclusive). ConvNeXt-T~\cite{liu2022convnet}, a third architecture added to test the flip,
+way (9 losses, 1 inconclusive). ConvNeXt-T~\citep{liu2022convnet}, a third architecture added to test the flip,
 shows it in both directions (Table~\ref{tab:paper-convnext}): pretrained, class-prompt images beat RandAugment by 8.7 points at
 5 images per class and 1.7 at 20, and lose by 0.4 on the full set; from random initialization they lose by
 5.9 points at 5 and 4.9 at 50 images per class, every seed agreeing.
@@ -91,9 +91,9 @@ over five seeds.}
 \subsection{Stronger conventional augmentation}
 \label{sec:results-augment}
 RandAugment is one policy among several, so we tested whether generated images still help against, and on
-top of, stronger ones. Pretrained, TrivialAugment~\cite{muller2021trivialaugment}, AutoAugment with its
-CIFAR-10 policy~\cite{cubuk2019autoaugment} and AugMix~\cite{hendrycks2020augmix} improve on real-only in 17 of
-18 cells, and Mixup~\cite{zhang2018mixup} and CutMix~\cite{yun2019cutmix} in 11 of 12
+top of, stronger ones. Pretrained, TrivialAugment~\citep{muller2021trivialaugment}, AutoAugment with its
+CIFAR-10 policy~\citep{cubuk2019autoaugment} and AugMix~\citep{hendrycks2020augmix} improve on real-only in 17 of
+18 cells, and Mixup~\citep{zhang2018mixup} and CutMix~\citep{yun2019cutmix} in 11 of 12
 (Appendix~\ref{app:more-tables}). Class-prompt images beat both mixing methods at 5 images per class for
 pretrained classifiers, by 7.7 to 10.9 points, and lose to both on the full set, by 1.0 to 1.8. From random
 initialization they beat CutMix in 3 of 4 cells but Mixup in only 1.
