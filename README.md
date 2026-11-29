@@ -12,12 +12,12 @@ Team (two students): Mayur Patil and Manoj Kodihalli Venkatesh.
 
 All experiments are finished and merged (technical freeze, 2026-11-22): 2,968 training runs, at least 916 GPU hours, 365 unit tests in CI.
 
-- Stage 1: CIFAR-100, real-only, RandAugment, class-prompt and LoRA images, class-prompt images with RandAugment, SD-only training, both initializations, test set scored.
-- Stage 2: stronger and stacked conventional augmentation, mixing ratios, ConvNeXt-T, img2img and StyleGAN2-ADA sets, ensembles, generated-set quality (FID, precision, recall) against usefulness.
+- Stage 1: CIFAR-100, real-only, RandAugment, class-prompt, LoRA and img2img images, class-prompt images with RandAugment, SD-only training, both initializations, test set scored.
+- Stage 2: stronger and stacked conventional augmentation, mixing ratios, ConvNeXt-T, the StyleGAN2-ADA set, ensembles, generated-set quality (FID, precision, recall) against usefulness.
 - Stage 3: Flowers-102 and HAM10000 (balanced accuracy), class-prompt and LoRA images, with a memorization check of every LoRA pool before training.
 - Main result: generated images help pretrained classifiers and add to conventional augmentation, but lose to it from random initialization, and on Flowers-102 and HAM10000 they do not beat the best conventional augmentation.
 - Paper: written, all sections ([research_paper/Latex](research_paper/Latex)); report in [reports/Latex_report](reports/Latex_report); weekly progress in [reports/Progress_Report](reports/Progress_Report/Progress_Report.md).
-- Next: journal template and submission, final presentation, poster and videos (due 2026-12-08).
+- Next: the paper in the IJCV (Springer Nature) template and the submission, final presentation, poster and videos (due 2026-12-08).
 
 Documentation: [setup](src/docs/setup.md), [data splits](src/docs/data-splits.md), [training and results](src/docs/training.md), [generated-image quality](src/docs/image-quality.md), [synthetic data](src/docs/synthetic-data.md), [Stage 3](src/docs/stage3.md).
 
