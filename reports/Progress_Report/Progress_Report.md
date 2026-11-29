@@ -17,6 +17,7 @@ This report is updated every week. Each week lists what was planned, what was do
 | 10 | A third generated set, the three-set RQ3, Stage 2 runs and the test set | [#45](https://github.com/mayur212626/fall-2026-group7/pull/45), [#49](https://github.com/mayur212626/fall-2026-group7/pull/49), [#50](https://github.com/mayur212626/fall-2026-group7/pull/50), [#52](https://github.com/mayur212626/fall-2026-group7/pull/52) |
 | 11 | Stage 2 merged, ensembles, stacked augmentation and a GAN | [#53](https://github.com/mayur212626/fall-2026-group7/pull/53), [#54](https://github.com/mayur212626/fall-2026-group7/pull/54), [#56](https://github.com/mayur212626/fall-2026-group7/pull/56), [#57](https://github.com/mayur212626/fall-2026-group7/pull/57) |
 | 12-13 | Stage 3 (Flowers-102, HAM10000), LoRA follow-up with memorization checks, paper draft | [#61](https://github.com/mayur212626/fall-2026-group7/pull/61), [#62](https://github.com/mayur212626/fall-2026-group7/pull/62), [#64](https://github.com/mayur212626/fall-2026-group7/pull/64), [#65](https://github.com/mayur212626/fall-2026-group7/pull/65), [#66](https://github.com/mayur212626/fall-2026-group7/pull/66), [#67](https://github.com/mayur212626/fall-2026-group7/pull/67) |
+| 14 | Review #10 fixes, pipeline figure, paper cleanup, journal (IJCV), poster draft, repository cleanup | [#67](https://github.com/mayur212626/fall-2026-group7/pull/67), [#69](https://github.com/mayur212626/fall-2026-group7/pull/69), [#70](https://github.com/mayur212626/fall-2026-group7/pull/70), [#72](https://github.com/mayur212626/fall-2026-group7/pull/72) |
 
 ---
 
@@ -266,6 +267,33 @@ All of this was merged in PR [#6](https://github.com/mayur212626/fall-2026-group
 - Move the paper to the journal template; final read of every number against the report tables.
 - Poster by Nov 29, slide deck by Dec 1, videos and final submission by Dec 8.
 - Delete the merged branches.
+
+---
+
+## Week 14: Review #10 fixes, pipeline figure, paper and repository cleanup (Thanksgiving break, no working session)
+
+**Planned**
+
+- Fix every item of Instructor Review #10 ([#68](https://github.com/mayur212626/fall-2026-group7/issues/68)); technical freeze from Nov 22, no new experiments.
+- Merge every open PR and delete the merged branches.
+- Choose the journal and move the paper to its template.
+
+**Done**
+
+- Review #10 fixes, PR [#69](https://github.com/mayur212626/fall-2026-group7/pull/69): Algorithm 1, the study protocol, in the method section; HAM10000 LoRA sample grid and nearest-pair figure in the appendix; sample-figure captions labelled as images; Weeks 12-13 in this report. Reviewed by MP, whose five corrections to Algorithm 1 (inputs of each generated set, which sets had a memorization check, the selection metric, seed counts, test split) are in [`f8e3c1f`](https://github.com/mayur212626/fall-2026-group7/commit/f8e3c1f). Replied on [#68](https://github.com/mayur212626/fall-2026-group7/issues/68). (MKV; reviewed by MP)
+- Study pipeline figure redrawn for the paper as the study was run, with the CIFAR-100-only parts marked ([`a60e973`](https://github.com/mayur212626/fall-2026-group7/commit/a60e973)): PR [#67](https://github.com/mayur212626/fall-2026-group7/pull/67). (MP; reviewed by MKV)
+- Paper cleanup: three citation venues confirmed on the publishers' pages, the environment-rerun note removed (no rerun will be done), the last two sample-image captions labelled: PR [#70](https://github.com/mayur212626/fall-2026-group7/pull/70). Paper 42 pages, 0 undefined references or citations. (MP; reviewed by MKV)
+- README brought up to date: final scope, status of all three stages, main result, links to the paper, report and Stage 3 docs. (MKV)
+- Journal chosen: International Journal of Computer Vision (IJCV); the Springer Nature template is set up.
+- Poster draft (48×36 in) from the paper: PR [#72](https://github.com/mayur212626/fall-2026-group7/pull/72). (MKV)
+- Repository cleanup: 28 merged branches deleted; issues [#48](https://github.com/mayur212626/fall-2026-group7/issues/48), [#58](https://github.com/mayur212626/fall-2026-group7/issues/58) and [#59](https://github.com/mayur212626/fall-2026-group7/issues/59) closed, their work being on `main`. (MKV)
+
+**Next**
+
+- Move the paper into the IJCV (Springer Nature) template; final title and author order.
+- Proof-read of the paper by both members; poster review.
+- Dec 1 session: final deck, poster, 1-minute video script, dry run of the talk.
+- Dec 8: final presentation, journal submission, poster, recorded video, 1-minute video, Blackboard uploads.
 
 ---
 
