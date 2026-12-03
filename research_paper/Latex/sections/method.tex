@@ -4,128 +4,122 @@
 % Enough detail to reimplement; hyperparameters are in Section~\ref{sec:setup}.
 % Use one term per concept throughout: real-only, data budget, generated images, generated set.
 
+The study has three stages. Stage 1 compares real-only training, RandAugment and the Stable Diffusion sets on
+CIFAR-100 with ResNet-50 and ViT-B/16. Stage 2 adds ConvNeXt-T, higher ratios of generated to real images, more
+conventional augmentations and their combinations with generated images, the img2img and GAN sets, and ensembles.
+Stage 3 repeats the main comparisons on Flowers-102 and HAM10000 (Section~\ref{sec:method-stage3}).
+Figure~\ref{fig:classification-design} summarizes the design, and Algorithms~\ref{alg:sets} to~\ref{alg:memo} give
+the procedures as pseudocode: how the generated sets are built, how one classifier is trained, how conditions are
+selected and compared on the test set, how the quality measures are tested, and how a LoRA set is checked for
+memorization.
+\input{algorithms}
+
 \subsection{Data and budgets}
-% Moved from the report's protocol paragraph.
-The study uses CIFAR-100~\citep{krizhevsky2009learning}. The split is fixed by a manifest with seed 42: 50 images per class (5,000 in total) are held out from the training pool for validation, and the 5, 10, 20 and 50 images-per-class budgets are nested subsets of the remaining 45,000 images, which form the full budget. The official 10,000-image test set is scored once per run, after the training and selection protocol was fixed.
-
-\subsection{Stage 3 datasets}
-\label{sec:method-stage3}
-To test whether the CIFAR-100 findings hold at a realistic resolution and in other domains, Stage 3 repeats the
-protocol on two datasets at different distances from what Stable Diffusion draws well.
-\textit{Flowers-102}~\citep{nilsback2008automated} has 8{,}189 photographs of 102 flower species, a subject Stable
-Diffusion draws well but a fine-grained one; we keep its official split (10 training and 10 validation images per
-class, 6{,}149 test images) and use budgets of 2, 5 and 10 images per class. \textit{HAM10000}~\citep{tschandl2018ham10000}
-has 10{,}015 dermoscopy images of seven kinds of skin lesion, a domain Stable Diffusion 1.5 draws poorly. One
-lesion often has several photographs, so we split by lesion, stratified by class (seed 42): 70\% training,
-10\% validation (1{,}003 images) and 20\% test (2{,}006 images), so that no test lesion is seen in training.
-Budgets are 5, 10, 20 and 50 images per class, nested, and the small budgets take as many different lesions as
-possible. Images are stored at $224\times224$ (short side to 256 with antialiased bicubic resampling, then a
-centre crop), and generated images go through the same function.
-
-Both test sets are imbalanced (about two-thirds of HAM10000 is one class, melanocytic nevus), so the main metric
-in Stage 3 is balanced accuracy, the mean recall over classes (for Flowers-102 the usual mean per-class accuracy).
-It also selects the checkpoint and the learning rate. The classifiers are ResNet-50 and ViT-B/16, pretrained and
-from random initialization, under ten conditions: real-only, the six conventional augmentations above
-(AutoAugment with its ImageNet policy), and class-prompt images at 1:1, at 1:1 with RandAugment, and at 5:1 with
-RandAugment. The class-prompt pools have 50 images per class for Flowers-102 and 250 for HAM10000, each from eight
-dataset-specific templates (for example, ``a photo of a \{class\}, a type of flower.'' and ``a dermoscopy image of
-\{class\}.''). The best conventional augmentation of each cell is chosen by mean validation balanced accuracy, so
-the test comparison is the one a practitioner would make.
+The main experiments use CIFAR-100~\citep{krizhevsky2009learning}. The split is fixed once by a manifest with seed 42. Fifty images per class (5,000 in total) are held out from the training images for validation. The budgets of 5, 10, 20 and 50 images per class are nested subsets of the remaining 45,000 images, which form the full budget, so every smaller budget is contained in the larger ones. The official 10,000-image test set is scored once per run, after the training and selection protocol was fixed.
 
 \subsection{Classifiers}
-% Moved from the report.
-ResNet-50~\citep{he2016deep} and ViT-B/16~\citep{dosovitskiy2021image} are trained with all layers updated, either from ImageNet weights (torchvision \texttt{IMAGENET1K\_V2} and \texttt{IMAGENET1K\_V1}) or from random initialization. Images stay at $32\times32$ until they are upsampled to $224\times224$ on the GPU and normalized with the ImageNet statistics.
+ResNet-50~\citep{he2016deep} and ViT-B/16~\citep{dosovitskiy2021image} are trained with all layers updated, either from ImageNet weights (torchvision \texttt{IMAGENET1K\_V2} and \texttt{IMAGENET1K\_V1}) or from random initialization. CIFAR-100 images stay at $32\times32$ until they are upsampled to $224\times224$ on the GPU and normalized with the ImageNet statistics.
 ConvNeXt-T~\citep{liu2022convnet} (torchvision \texttt{IMAGENET1K\_V1}), a convolutional network with
-Transformer-style design choices, is added as a third architecture to test whether the effect of initialization
+Transformer-style design choices, is added as a third architecture, to test whether the effect of initialization
 holds beyond the first two; it is trained at 5, 20 and 50 images per class and on the full set (pretrained) and
 at 5 and 50 (random initialization).
 
 \subsection{Training conditions}
-% Moved from the report.
-Each condition is defined as one change to the real-only control. \textit{Real-only} trains on the real images of the budget without augmentation. \textit{RandAugment}~\citep{cubuk2020randaugment} applies two RandAugment operations at magnitude 9 to every training image. \textit{Pretrained Stable Diffusion} adds generated images to the real-only training set, one generated image per real image (synthetic:real 1:1): for a budget of $k$ images per class, the first $k$ generated images of each class are added, so the generated sets are nested across budgets in the same way as the real ones. \textit{Pretrained Stable Diffusion with RandAugment} uses the same pool and applies RandAugment to every image, so that a gain from generated images can be separated from the gain of augmentation in general. \textit{LoRA-adapted Stable Diffusion} replaces the pool with images from an adapter fitted only on the real images of the same budget, so each budget has its own generated set.
+Each training condition makes one change to the real-only control. \textit{Real-only} trains on the real images of the budget without augmentation. \textit{RandAugment}~\citep{cubuk2020randaugment} applies two RandAugment operations at magnitude 9 to every training image. \textit{Pretrained Stable Diffusion} adds generated images to the real-only training set, one generated image per real image (synthetic:real 1:1): for a budget of $k$ images per class, the first $k$ generated images of each class are added, so the generated sets are nested across budgets in the same way as the real ones. \textit{Pretrained Stable Diffusion with RandAugment} uses the same generated images and applies RandAugment to every image, so that the gain from generated images can be separated from the gain of augmentation in general. \textit{LoRA-adapted Stable Diffusion} uses images from an adapter fitted only on the real images of the same budget instead, so each budget has its own generated set.
 
-Generated images are resized to $32\times32$ before training and then follow exactly the same preprocessing as the real images, so a classifier cannot separate the two by resolution or sharpness. Batches sample the combined pool uniformly, so about half of each batch is generated. Because the step budget stays the same as for real-only training, each image is seen about half as often as in the real-only run. Every run records a fingerprint of the generated pool, the synthetic:real ratio and the number of generated images it used.
+Generated images are resized to $32\times32$ before training and then follow exactly the same preprocessing as the real images, so a classifier cannot separate the two by resolution or sharpness. Batches are drawn uniformly from the combined real and generated images, so about half of each batch is generated. Because the number of training steps stays the same as for real-only training, each real image is seen about half as often as in the real-only run. Every run records a fingerprint of the generated set it used, the synthetic:real ratio and the number of generated images.
 
 The other conditions each change one thing. \textit{SD-only} trains on class-prompt images alone, as many per
-class as the real budget has, and is validated on real images; it measures how well the generated images stand in
-for real ones. \textit{Ratios} 2:1 and 5:1 add two or five class-prompt images per real image. \textit{Mixup}
+class as the real budget has, and is validated on real images; it measures how well the generated images can
+replace real ones. \textit{Ratios} 2:1 and 5:1 add two or five class-prompt images per real image. \textit{Mixup}
 ($\alpha = 0.2$)~\citep{zhang2018mixup} and \textit{CutMix} ($\alpha = 1.0$)~\citep{yun2019cutmix} mix each batch
 with a shuffled copy of itself and train on the mixed labels. \textit{TrivialAugment}~\citep{muller2021trivialaugment},
 \textit{AutoAugment}~\citep{cubuk2019autoaugment} (its CIFAR-10 policy on CIFAR-100, its ImageNet policy in
 Stage 3) and \textit{AugMix}~\citep{hendrycks2020augmix} use the torchvision defaults. The \textit{stacked}
-conditions add class-prompt images to each of these policies (SD + policy, against the policy alone), and also
-SD + RandAugment + CutMix and SD 5:1 + RandAugment. Finally, \textit{ensembles} average the softmax outputs of
+conditions add class-prompt images on top of each of these policies (SD + policy, compared with the policy
+alone); two more stacked conditions are SD + RandAugment + CutMix and SD 5:1 + RandAugment. Finally, \textit{ensembles} average the softmax outputs of
 two trained classifiers with equal weights; an ensemble of a real-data and a generated-data classifier is
-compared with an ensemble of two real-data classifiers of different seeds, since any two averaged classifiers
-tend to beat one.
+compared with an ensemble of two real-data classifiers with different seeds, because averaging any two
+classifiers tends to beat a single one.
 
 \subsection{Generated sets}
 \label{sec:generated-sets}
 \textbf{Class prompts.} Stable Diffusion 1.5~\citep{rombach2022high}, used as released, generates 450 images per
 class at $512\times512$ with the DPM-Solver++ scheduler (25 steps, guidance scale 7.5). Image $i$ of a class uses
 prompt template $i \bmod 8$ of eight templates (for example, ``a photo of a \{class\}.''), with the negative
-prompt ``text, watermark, logo, cartoon, drawing, illustration, painting, blurry, low quality''; a few ambiguous
+prompt $n_{\mathrm{P}}$ = ``text, watermark, logo, cartoon, drawing, illustration, painting, blurry, low
+quality''; a few ambiguous
 class names are rewritten (for example, \textit{ray} as \textit{stingray}). Every image is reduced to $32\times32$
 with antialiased bicubic resampling, and each image's seed is a fixed function of the generation seed, its class
-and its index. All settings were fixed before any image was generated, and no pool was chosen by looking at
+and its index. All settings of this set were fixed before any image was generated, and it was not chosen by looking at
 classifier results.
 
-\textbf{LoRA.} A LoRA adapter~\citep{hu2022lora} of rank 8 is fitted to the query, key, value and output
-projections of the U-Net attention layers, with the rest of the model frozen. There is one adapter per budget,
+\textbf{LoRA.} A LoRA adapter~\citep{hu2022lora} of rank 8 ($\alpha = 8$) is fitted to the query, key, value and
+output projections of the U-Net attention layers, with the rest of the model frozen. The rank was chosen in a
+pilot that did look at classifier results: adapters of rank 4, 8 and 16 were fitted at 50 images per class, each
+gave a 1:1 set, and ResNet-50 and ViT-B/16 were trained on it with pilot seed 100; rank 8 was kept unless another
+rank raised mean validation accuracy by more than 0.5 points. Only validation data was used. There is one adapter per budget,
 fitted only on that budget's real training images (500 for 5 images per class up to 45{,}000 for the full set),
-upsampled to $512\times512$. In DreamBooth style~\citep{ruiz2023dreambooth}, each image is captioned with one of
+upsampled to $512\times512$ (bicubic) with a random horizontal flip. In DreamBooth style~\citep{ruiz2023dreambooth}, each image is captioned with one of
 the prompt templates and an identifier token before the class name (``a photo of a cfr bear.''). Training uses
-AdamW at learning rate $10^{-4}$, batch size 8, and 1{,}000 to 6{,}000 steps from the smallest to the full budget.
-Each budget's pool has as many images per class as the budget has real ones.
+AdamW at learning rate $10^{-4}$ with weight decay 0.01, a linear warmup over the first 5\% of steps and then a
+constant rate, gradient clipping at 1.0, batch size 8, and 1{,}000 to 6{,}000 steps from the smallest to the full
+budget. Each budget's LoRA set has as many images per class as the budget has real ones. It is generated like the
+class-prompt set, with the identifier token in the prompt and a shorter negative prompt, $n_{\mathrm{L}}$ =
+``text, watermark, logo'', chosen so that the images can match the small, soft look of the CIFAR-100 photos.
+The two sets therefore differ in the negative prompt as well as in the adapter, so a difference between them
+cannot be put down to the adapter alone. The CIFAR-100 LoRA sets were not checked for memorization; the check of
+Algorithm~\ref{alg:memo} was run only on the Stage 3 LoRA sets (Section~\ref{sec:limitations}).
 
-% Moved from the report.
 \textbf{Image-to-image edits.} A third set, \textit{SD img2img}, edits the budget's own real images in the style of DA-Fusion~\citep{trabucco2024effective}: the same Stable Diffusion model, with the class prompts, changes each upsampled real image at strength 0.5, which keeps its layout and colours and adds detail. A run with $k$ images per class adds the edits of exactly its $k$ real images, so no other real image enters; this set covers 5 to 50 images per class.
 
 \textbf{Class-conditional GAN.} A class-conditional StyleGAN2-ADA~\citep{karras2020training} is trained from random initialization on the 5,000 real images of the 50-images-per-class budget only, in the CIFAR configuration (batch 64, R1 weight 0.01, adaptive augmentation target 0.6). It is trained until the discriminator has seen 20 million real images, and the snapshot with the lowest FID against the same 5,000 images is kept (after 8 million images, FID 25.9 with 5,000 generated images). The set has 450 images per class, sampled without truncation, and is used only at the budget it was trained on.
-To check that the generator does not reproduce its training images, each of the 45{,}000 generated images was
+To check that the GAN does not copy its training images, each of the 45{,}000 generated images was
 compared with its nearest training image, in Inception features and in pixels, against the same distance for
 held-out real images. In Inception features 0.1\% of the generated images are closer to a training image than
 the held-out 1st percentile, where 1\% would be expected by chance, and in pixels 1.5\%. The closest pairs, most
 of them in the \textit{cloud} (3.6\% of the class) and \textit{skunk} (3.3\%) classes, share pose and layout
-but are not copies. Samples of this set and of the img2img set are in Appendix~\ref{app:samples}.
+but they are not copies. The output of this check is in the repository
+(\texttt{reports/Latex\_report/tables/gan\_memorization\_check.json}). Samples of this set and of the img2img set are in Appendix~\ref{app:samples}.
+
+\subsection{Stage 3 datasets}
+\label{sec:method-stage3}
+To test whether the CIFAR-100 findings hold at a realistic resolution and in other domains, Stage 3 repeats the
+protocol on two more datasets: one that Stable Diffusion draws well and one that it draws poorly.
+\textit{Flowers-102}~\citep{nilsback2008automated} has 8{,}189 photographs of 102 flower species, a subject Stable
+Diffusion draws well, though the species are hard to tell apart; we keep its official split (10 training and 10 validation images per
+class, 6{,}149 test images) and use budgets of 2, 5 and 10 images per class. \textit{HAM10000}~\citep{tschandl2018ham10000}
+has 10{,}015 dermoscopy images of seven kinds of skin lesion, a domain Stable Diffusion 1.5 draws poorly. One
+lesion often has several photographs, so we split by lesion, stratified by class (seed 42): 70\% training,
+10\% validation (1{,}003 images) and 20\% test (2{,}006 images), so that no lesion in the test set is seen in training.
+Budgets are 5, 10, 20 and 50 images per class, nested as before, and the small budgets use as many different
+lesions as possible. Images are stored at $224\times224$ (short side to 256 with antialiased bicubic resampling, then a
+centre crop), and generated images go through the same function.
+
+Both test sets are imbalanced (about two-thirds of HAM10000 is one class, melanocytic nevus), so the main metric
+in Stage 3 is balanced accuracy, the average recall over classes (for Flowers-102 this is the usual mean
+per-class accuracy). Balanced accuracy is also used to pick the checkpoint and the learning rate. The classifiers are ResNet-50 and ViT-B/16, pretrained and
+from random initialization, under ten conditions: real-only, the six conventional augmentations above
+(AutoAugment with its ImageNet policy), and class-prompt images at 1:1, at 1:1 with RandAugment, and at 5:1 with
+RandAugment. The class-prompt sets have 50 images per class for Flowers-102 and 250 for HAM10000, each from eight
+dataset-specific templates (for example, ``a photo of a \{class\}, a type of flower.'' and ``a dermoscopy image of
+\{class\}.''). For each setting, the best conventional augmentation is chosen by mean validation balanced accuracy, so the test
+comparison is the one a practitioner would make.
 
 \subsection{Comparison and uncertainty}
-% Moved from the report.
-We compare conditions by the paired change for each training seed: the treatment score minus the control
-score of the same seed, in percentage points. A change counts as a gain or a loss only when every seed agrees in
+We compare two conditions by the paired change for each training seed: the score of the treatment minus the
+score of the control trained with the same seed, in percentage points. A change counts as a gain or a loss only when every seed agrees in
 sign; otherwise it is reported as inconclusive. Training seeds 0 to 4 are used for the comparisons behind the main
 claims: the Stage 1 real-only, RandAugment and class-prompt conditions (pretrained at every budget, from random
 initialization at 5 and 50 images per class), every Stage 2 and augmentation-policy comparison, the GAN set and
-all of Stage 3. The remaining Stage 1 cells (LoRA, img2img and SD-only, SD with RandAugment at 50 images per
+all of Stage 3. The remaining Stage 1 settings (LoRA, img2img and SD-only, SD with RandAugment at 50 images per
 class and on the full set, and the random-initialization budgets of 10 and 20 images per class and the full
 set) have seeds 0 to 2. Every table states its seed count. With five seeds, the chance that all five agree in
 sign when the true change is zero is $2 \times 0.5^5 \approx 0.06$; with three, 0.25. The test set is scored
 once per run, after the training and selection protocol was fixed. Appendix~\ref{app:bootstrap} gives a second
 measure of uncertainty that resamples the validation images.
-Algorithm~\ref{alg:protocol} summarizes the protocol for one dataset, budget and classifier.
 
-\begin{algorithm}[htbp]
-	\caption{Study protocol for one dataset, budget $b$ and classifier}
-	\label{alg:protocol}
-	\begin{algorithmic}[1]
-		\State Split the training data once with a recorded seed: $b$ images per class for training, a fixed
-		validation set; keep the test set aside
-		\State Generate the image sets: class prompts use no real images; LoRA, img2img and the GAN use only
-		the budget's $b$ real images per class (img2img on CIFAR-100, the GAN at 50 per class)
-		\State Memorization check on the LoRA pools (ResNet-50 cosine against the held-out 99th percentile and
-		0.95) and the GAN set (Inception features and pixels against the held-out 1st percentile)
-		\State Choose the best conventional augmentation on validation accuracy (balanced accuracy in Stage 3)
-		\For{each training seed $s$}
-			\State Train the control (real only, or real with the chosen augmentation)
-			\For{each generated set and mixing ratio}
-				\State Train with real and generated images, same seed $s$ and schedule
-			\EndFor
-		\EndFor
-		\State Fix the protocol, then score every run once on the test set
-		\State For each treatment, compute the paired change $\Delta_s$ = treatment $-$ control per seed
-		\State Call it a gain if every $\Delta_s > 0$, a loss if every $\Delta_s < 0$, otherwise inconclusive
-	\end{algorithmic}
-\end{algorithm}
+
 
 \begin{figure}[htbp]
 	\centering

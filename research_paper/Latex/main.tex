@@ -10,6 +10,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{float}
+\usepackage[section]{placeins}
 \usepackage{xcolor}
 \usepackage{adjustbox}
 \usepackage{etoolbox}
@@ -23,12 +24,23 @@
 \BeforeBeginEnvironment{tabular}{\begin{adjustbox}{max width=\linewidth}}
 \AfterEndEnvironment{tabular}{\end{adjustbox}}
 
+% Let floats fill more of a page, which avoids large gaps.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+
 \graphicspath{{../../reports/Latex_report/fig/}{Fig/}}
 \newcommand{\tabledir}{../../reports/Latex_report/tables}
 
 % Inputs a generated table when it exists, otherwise prints a visible placeholder.
+% The report tables ask for [H]; in the paper they float like the others, so no page is left half empty.
 \newcommand{\resulttable}[1]{%
-  \IfFileExists{\tabledir/#1.tex}{\input{\tabledir/#1.tex}}{%
+  \IfFileExists{\tabledir/#1.tex}{\begingroup\let\paperorigtable\table\let\paperorigendtable\endtable
+    \renewenvironment{table}[1][]{\paperorigtable[htbp]}{\paperorigendtable}%
+    \input{\tabledir/#1.tex}\endgroup}{%
     \begin{center}\fbox{\parbox{0.9\linewidth}{\centering\small\textcolor{red}{%
       Table pending: \texttt{\detokenize{#1}.tex}}}}\end{center}}}
 
@@ -40,8 +52,8 @@
 \title[Diffusion-generated images for few-shot classifiers]{When Do Diffusion-Generated Images Help Few-Shot Image Classifiers?}
 
 \author*[1]{\fnm{Mayur} \sur{Patil}}\email{mayur.patil@gwu.edu}
-\author[1]{\fnm{Manoj} \sur{Kodihalli Venkatesh}}
-\author[1]{\fnm{Amir} \sur{Jafari}}
+\author[1]{\fnm{Manoj} \sur{Kodihalli Venkatesh}}\email{m.kodihallivenkatesh@gwu.edu}
+\author[1]{\fnm{Amir} \sur{Jafari}}\email{ajafari@gwu.edu}
 
 \affil*[1]{\orgdiv{Data Science Program}, \orgname{The George Washington University}, \orgaddress{\city{Washington}, \state{DC}, \country{USA}}}
 
@@ -79,6 +91,7 @@ The cloud computing used in this work (NVIDIA A10G instances on Amazon Web Servi
 \begin{appendices}
 \input{sections/appendix}
 \end{appendices}
+\clearpage
 
 \bibliography{references}
 
