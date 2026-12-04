@@ -20,23 +20,23 @@ Table~\ref{tab:stage1-pretrained-accuracy-sd_prompt-test}). With 5 images per cl
 one generated image per real image raises the test accuracy of ResNet-50 from 35.2\% to 46.5\% (+11.3
 points) and of ViT-B/16 from 46.3\% to 60.5\% (+14.2). At 50 images per class the gains are 2.0 and 0.9
 points, and with the full training set 0.2 (inconclusive) and 0.1. The change is a gain in 9 of the 10
-cells and inconclusive in the tenth.
+settings and inconclusive in the tenth.
 
 RandAugment is the stronger control, and against it the margin falls faster
 (Table~\ref{tab:paper-stage1}). Class-prompt images beat RandAugment by 3.4 and 3.6 points at
-5 images per class; over all budgets the difference is a gain in 6 cells, inconclusive in 1 and a loss in
+5 images per class; over all budgets the difference is a gain in 6 settings, inconclusive in 1 and a loss in
 3 (both classifiers on the full set and ViT-B/16 at 50 images per class). The two combine well: class-prompt
-images with RandAugment beat RandAugment alone in 9 of 10 cells, by 8.9 and 10.8 points at 5 images per
+images with RandAugment beat RandAugment alone in 9 of 10 settings, by 8.9 and 10.8 points at 5 images per
 class, and lose only for ViT-B/16 on the full set ($-0.4$).
 
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.49\textwidth]{stage1_pretrained_test_accuracy.pdf}\hfill
-\includegraphics[width=0.49\textwidth]{stage1_scratch_test_accuracy.pdf}
+\includegraphics[width=0.92\textwidth]{stage1_pretrained_test_accuracy.pdf}\\[4pt]
+\includegraphics[width=0.92\textwidth]{stage1_scratch_test_accuracy.pdf}
 \caption{CIFAR-100 test accuracy of every Stage 1 condition against the number of real images per class
-(log scale), ImageNet-pretrained (left) and randomly initialized (right) classifiers; mean and SD over the seeds
-of each cell.}
+(log scale), ImageNet-pretrained (top) and randomly initialized (bottom) classifiers; mean and SD over the seeds
+of each setting.}
 \label{fig:stage1-test-accuracy}
 \end{figure}
 
@@ -47,7 +47,7 @@ of each cell.}
 \label{sec:results-flip}
 From random initialization the same images lose to RandAugment
 (Table~\ref{tab:paper-stage1}). They still improve on real-only training, a gain in all 10
-cells (+1.5 to +8.7 points), but class-prompt images minus RandAugment is a loss in 9 of 10 cells and
+settings (+1.5 to +8.7 points), but class-prompt images minus RandAugment is a loss in 9 of 10 settings and
 inconclusive in the tenth (ResNet-50 at 50 images per class, $-0.2 \pm 2.2$). The LoRA set behaves the same
 way (9 losses, 1 inconclusive). ConvNeXt-T~\citep{liu2022convnet}, a third architecture added to test the flip,
 shows it in both directions (Table~\ref{tab:paper-convnext}): pretrained, class-prompt images beat RandAugment by 8.7 points at
@@ -55,7 +55,7 @@ shows it in both directions (Table~\ref{tab:paper-convnext}): pretrained, class-
 5.9 points at 5 and 4.9 at 50 images per class, every seed agreeing.
 
 Adding is not the same as replacing. From random initialization, class-prompt images \emph{on top of}
-RandAugment still beat RandAugment alone in 8 of 10 cells (last column of
+RandAugment still beat RandAugment alone in 8 of 10 settings (last column of
 Table~\ref{tab:paper-stage1}). The generated images thus add to conventional augmentation from
 scratch, but they are a poor substitute for it. Section~\ref{sec:sign-flip} tests why.
 
@@ -66,18 +66,18 @@ scratch, but they are a poor substitute for it. Section~\ref{sec:sign-flip} test
 More generated images per real image raise the gain at small budgets (Figure~\ref{fig:stage2-ratio} and
 Table~\ref{tab:paper-ratio}). All 36 comparisons of
 a ratio (1:1, 2:1 or 5:1) with real-only are gains on the test set. With pretrained classifiers at 5 images per
-class, 5:1 raises ResNet-50 by 19.7 points and ViT-B/16 by 21.7, against 11.3 and 14.2 at 1:1; at 50 images
+class, 5:1 raises ResNet-50 by 19.6 points and ViT-B/16 by 21.6, against 11.3 and 14.2 at 1:1; at 50 images
 per class the three ratios are within 0.3 points of each other. Against RandAugment, 5:1 is a gain in 7 of
-8 pretrained cells; the exception is ViT-B/16 at 50 images per class ($-1.2$).
+8 pretrained settings; the exception is ViT-B/16 at 50 images per class ($-1.2$).
 
 From random initialization, the ratio closes the gap to RandAugment. At 1:1 the generated images lose to
-RandAugment in 3 of 4 cells, at 2:1 in 2, and at 5:1 they beat it in 3 of 4: ResNet-50 at 5 and 50 images per
+RandAugment in 3 of 4 settings, at 2:1 in 2, and at 5:1 they beat it in 3 of 4: ResNet-50 at 5 and 50 images per
 class (+2.3 and +5.0 points) and ViT-B/16 at 5 (+1.5). The one loss is ViT-B/16 at 50 images per class
-($-3.6$). Part of the scratch flip is therefore a matter of quantity: one generated image per real image is
+($-3.6$). Part of the flip from scratch is therefore a matter of quantity: one generated image per real image is
 too few to match what RandAugment's perturbations give.
 
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{stage2_ratio_gain_test.pdf}
 \caption{Gain over real-only in CIFAR-100 test accuracy (percentage points) at synthetic:real ratios 1:1, 2:1
@@ -93,25 +93,27 @@ over five seeds.}
 RandAugment is one policy among several, so we tested whether generated images still help against, and on
 top of, stronger ones. Pretrained, TrivialAugment~\citep{muller2021trivialaugment}, AutoAugment with its
 CIFAR-10 policy~\citep{cubuk2019autoaugment} and AugMix~\citep{hendrycks2020augmix} improve on real-only in 17 of
-18 cells, and Mixup~\citep{zhang2018mixup} and CutMix~\citep{yun2019cutmix} in 11 of 12
+18 settings, and Mixup~\citep{zhang2018mixup} and CutMix~\citep{yun2019cutmix} in 11 of 12
 (Appendix~\ref{app:more-tables}). Class-prompt images beat both mixing methods at 5 images per class for
 pretrained classifiers, by 7.7 to 10.9 points, and lose to both on the full set, by 1.0 to 1.8. From random
-initialization they beat CutMix in 3 of 4 cells but Mixup in only 1.
+initialization they beat CutMix in 3 of 4 settings but Mixup in only 1.
 
 The question for practice is whether generated images still add something once a strong policy is in place.
 They do (Table~\ref{tab:paper-stacked}). Stacked on each of RandAugment, TrivialAugment,
-AutoAugment and AugMix, class-prompt images beat the same policy alone in 23 of 24 pretrained cells (5, 20
-and 50 images per class; the other is inconclusive) and in all 8 cells from random initialization at 5 images
+AutoAugment and AugMix, class-prompt images beat the same policy alone in 23 of 24 pretrained settings (5, 20
+and 50 images per class; the other is inconclusive) and in all 8 settings from random initialization at 5 images
 per class.
 
-Finally we let the validation set choose, as a practitioner would: in each cell, the best condition that uses
+Finally we let the validation set choose, as a practitioner would: in each setting, the best condition that uses
 generated images against the best conventional one, both by mean validation accuracy
-(Tables~\ref{tab:augment-best-pretrained-test} and~\ref{tab:augment-best-scratch-test}). On the test set the
-generated-image choice wins in 8 of 10 pretrained cells, by up to 14.9 points (ResNet-50 at 5 images per
-class: class-prompt images at 5:1 with RandAugment against RandAugment), and loses only on the full training
-set ($-0.2$ and $-0.9$). From random initialization it wins in 8 of 10 cells, is inconclusive for ResNet-50
-at 50 images per class and loses for ResNet-50 on the full set ($-0.8$). At budgets where the stacked
-conditions were not run, the choice had fewer candidates; the tables say which.
+(Tables~\ref{tab:augment-best-pretrained-test} and~\ref{tab:augment-best-scratch-test}). The number of candidates differs between settings, so we report the two groups separately. In the 8 settings
+where all six conventional augmentations and the stacked conditions were run (pretrained at 5, 20 and 50 images
+per class, and from random initialization at 5), the generated-image choice wins in all 8, by up to 14.9 points
+(ResNet-50 at 5 images per class: class-prompt images at 5:1 with RandAugment against RandAugment). In the other
+12 settings fewer candidates were run on both sides; there it wins in 8, loses in 3 and is inconclusive in 1. The
+losses are both pretrained classifiers and ResNet-50 from random initialization on the full training set ($-0.2$,
+$-0.9$ and $-0.8$), and the inconclusive setting is ResNet-50 from random initialization at 50 images per class.
+The tables say which candidates each setting had.
 
 \papertable{stacked}
 \resulttable{augment_best_pretrained_test}
@@ -127,13 +129,12 @@ direction (Table~\ref{tab:paper-gan}). For pretrained classifiers they lower tes
 ResNet-50 and 3.5 for ViT-B/16, with no seed positive, whereas the class-prompt images raise it by 2.0 and 0.9.
 From random initialization the GAN images raise accuracy by 4.6 and 3.9 points, every seed agreeing: for
 ViT-B/16 that is 0.6 points more than the class-prompt images (all five seeds), for ResNet-50 4.1 points less
-(no seed). In all four cells they lose to RandAugment, by 3.7 to 5.4 points, every seed agreeing.
+(no seed). In all four settings they lose to RandAugment, by 3.7 to 5.4 points, every seed agreeing.
 
 \papertable{gan}
 
 \subsection{Does generator quality predict usefulness?}
 \label{sec:pool-utility}
-% Moved from the report (validation scores; check against the test scores before submission).
 FID and Improved Precision \& Recall describe a generated set without training on it. To test whether they
 predict which set helps more, we compare the generated sets of each budget: SD class prompts, the LoRA set
 of that budget and the SD img2img edits of the budget's own real images (5 to 50 images per class; the full
@@ -144,49 +145,55 @@ necessary: both FID and the gain shrink as the budget grows, so across budgets a
 predict the gain through the budget alone.
 
 Two details of the measurement matter. First, the img2img edits and the LoRA adapter are made from the
-budget's own real images, and a reference sample drawn from the whole training pool contains some of them
-(6 of 500 reference images at 5 images per class, up to 557 of 5,000 at 50), which would flatter those sets.
-From 5 to 50 images per class, all three sets are therefore scored against a reference that leaves the
-budget's images out. This moves the img2img FID by at most 1.5 (94.1 to 95.5 at 5 images per class) and
+budget's own real images. A reference sample drawn from all the training images contains some of these images
+(6 of 500 reference images at 5 images per class, up to 557 of 5,000 at 50), which would make those two sets look
+better than they are. From 5 to 50 images per class, all three sets are therefore scored against a reference that
+leaves the budget's own images out. This moves the img2img FID by at most 1.5 (94.1 to 95.5 at 5 images per class) and
 changes no conclusion below. Second, the comparisons are not independent: a measure rates each pair of
-sets once per budget, and the two classifiers and two initializations of that budget share the verdict.
-Where a pair's verdict is the same at every budget, the measure agrees exactly where the favoured set wins,
-so we test a measure only on the pairs whose verdict changes between budgets. FID minus the
+sets once per budget, and the two classifiers and two initializations of that budget all share this rating.
+When a measure rates a pair the same way at every budget, it agrees exactly when the favoured set wins, so we
+test a measure only on the pairs whose rating changes between budgets. FID minus the
 real-versus-real floor is not a separate measure, since the sets of a budget share the floor.
 
-Table~\ref{tab:pool-utility} and Figure~\ref{fig:pool-utility} give the result. The usefulness of the three
+Table~\ref{tab:quality-values} gives the measured values, and Table~\ref{tab:pool-utility} and
+Figure~\ref{fig:pool-utility} the comparison. The results below concern our three CIFAR-100 sets only; three
+sets are too few to say how these measures behave for generated sets in general. The usefulness of the three
 sets follows one order. The class-prompt set gives a larger gain than the LoRA set in 17 of 20 comparisons
 (all 10 with pretrained classifiers, in 29 of 30 seed pairs) and than the img2img set in all 16, and the
 LoRA set a larger gain than the img2img set in 13 of 16. FID and recall rank the sets in the opposite order
 at every budget: img2img first, then LoRA, then class prompts. They pick the more useful set in only 6 of 52
 comparisons, the few where the order of usefulness is reversed: the LoRA set ahead of the class-prompt set
-in three cells from random initialization (ResNet-50 at 20 images per class, and both classifiers on the
-full set, by 2.4 and 2.1 points), and the img2img set ahead of the LoRA set in three pretrained cells at 20
-and 50 images per class. Because their verdict never changes, we give them no $p$-value, but the pattern is
-plain: the sets that these measures rate closest to the real data help least.
+in three settings from random initialization (ResNet-50 at 20 images per class, and both classifiers on the
+full set, by 2.4 and 2.1 points), and the img2img set ahead of the LoRA set in three pretrained settings at 20
+and 50 images per class. Because their ranking never changes, we give them no $p$-value, but the pattern is
+clear for these three sets: the sets that the measures rate closest to the real data help the least. This is
+consistent with \citet{li2026diffusion}, who also found that FID does not predict the gain from diffusion-based
+augmentation, on other datasets and generators.
 
 Precision rates the class-prompt set above both others at every budget and so agrees in 42 of 52
-comparisons, but that count mostly restates that the class-prompt set wins. The one pair whose precision
+comparisons, but that count mostly reflects the fact that the class-prompt set usually wins. The one pair whose precision
 verdict changes between budgets is LoRA against img2img (LoRA ahead at 10 and 20 images per class, img2img
 at 5 and 50, by 0.01 to 0.02), and there precision picks the more useful set in 9 of 16 comparisons, at
-chance ($p = 0.80$). The third set thus answers the question that two sets left open: none of the three
-measures predicts which generated set will help beyond the advantage of the class-prompt set.
+chance ($p = 0.80$). So, for these three sets and apart from the general advantage of the class-prompt set, none of the three
+measures predicts which set will help more. The paired results of the img2img set against real-only are in
+Table~\ref{tab:img2img}: it helps in all 16 settings, but less than the class-prompt set.
 
 The order of usefulness matches how far each set is from the budget's own real images. The class-prompt
 images never see them, the LoRA adapter is fitted to them, and the img2img edits keep their layout and
-colours. One explanation consistent with this order, which we have not tested directly, is that in the
-scarce-data setting a generated set helps by adding what the few real images lack, while FID and recall
-reward closeness to the real data and so rank the sets the wrong way round. The order also
+colours. One explanation that fits this order, though we have not tested it directly, is that with scarce data a
+generated set helps by adding what the few real images lack, while FID and recall reward closeness to the real
+data and so rank the sets the wrong way round. The order also
 holds from random initialization, where the class-prompt set is ahead of the img2img set in all 8
 comparisons and by 3.4 and 5.7 points for ResNet-50 at 20 and 50 images per class.
 % The GAN set (50 images per class only) is not in this comparison: its FID was measured against its own
 % training images, not with the reference and floor used here.
 
+\papertable{quality_values}
 \resulttable{pool_utility_summary}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{pool_utility_measure_vs_gain.pdf}
+\includegraphics[width=\textwidth]{paper_pool_utility.pdf}
 \caption{For each pair of generated sets (colour), the second set minus the first, in each quality
 measure (x) and in the paired gain over real-only (y), one point per budget and classifier; circles:
 pretrained, triangles: random initialization. A measure that predicts usefulness puts the points in the two
@@ -197,20 +204,19 @@ quadrants). The scores at 5 to 50 images per class use a reference without the b
 
 \subsection{Why the effect flips with initialization}
 \label{sec:sign-flip}
-% Moved from the report (validation and training images only).
 SD class-prompt images raise the accuracy of ImageNet-pretrained classifiers at every budget but lose to
-RandAugment for randomly initialized ones at most budgets. We tested two explanations on validation and
+RandAugment for randomly initialized ones at most budgets. We tested two explanations, using validation and
 training images only.
 
 \paragraph{Diversity and per-class distance do not explain it.}
 For each class we compared 50 generated with 50 real training images in Inception feature space:
 Improved Precision and Recall within the class, the spread of the generated images relative to the real
-ones, and the distance between the two class means. The generated images are realistic but narrow
+ones, and the distance between the two class means. The generated images are realistic but not very varied
 (mean per-class precision 0.73, recall 0.26, spread 0.86 of the real class). None of these measures
 predicts the per-class recall change of SD over real-only at 5 images per class, for either
 initialization ($|\rho| \le 0.19$, no permutation $p$ below 0.05 over the 100 classes). Over all 60
 correlations we computed, the only ones that survive a Holm correction concern the change
-of scratch ResNet-50 over RandAugment (precision $\rho = +0.36$, Holm $p = 0.024$), and they come from
+of ResNet-50 trained from scratch over RandAugment (precision $\rho = +0.36$, Holm $p = 0.024$), and they come from
 RandAugment's own per-class gain ($\rho = -0.40$, Holm $p = 0.006$), not from SD. With 100 classes a
 correlation must exceed about 0.20 to reach $p < 0.05$, and only true correlations of about 0.28 or more
 are detected with 80\% power, so weaker per-class effects may be missed.
@@ -220,24 +226,23 @@ Table~\ref{tab:synthetic-accuracy} gives the accuracy of classifiers trained on 
 5{,}000 generated images (50 per class), next to their accuracy on the real validation images. Pretrained
 classifiers recognise the generated images almost as well as real ones (93--97\% of their validation
 accuracy on the full training set, 99\% at 5 images per class). Classifiers trained from scratch lose
-about 9 points on them even with the full training set (79--83\%). The generated images are faithful to
-their class, which answers how good the generation is, but they lie in a region that features learned
-from CIFAR-100 alone cover less well. A pretrained backbone bridges this shift; a network trained from
-scratch must learn both distributions from the same few images, and the generated images help it less
-than RandAugment's perturbations of the real ones. Per class, the accuracy of the full-data real-only
+about 9 points on them even with the full training set (79--83\%). The generated images do show their class, so the generation itself is good, but they look different enough
+from the real images that features learned from CIFAR-100 alone handle them less well. A pretrained backbone bridges this gap. A network trained from
+scratch must learn both kinds of image from the same few examples, and the generated images help it less than
+RandAugment's changes to the real ones. Per class, the accuracy of the full-data real-only
 classifiers on the generated images is weakly but consistently related to the gain of SD over real-only
 ($\rho = 0.15$--$0.29$ over the four classifiers, none significant after the Holm correction). For
 pretrained classifiers this relation is specific to SD ($\rho = 0.06$--$0.08$ for RandAugment); from scratch
 it is about as strong for RandAugment ($\rho = 0.16$--$0.19$), so there it partly reflects how easy a class
-is. Because the per-class relations are weak, the shift appears to be a property of the generated set as a
-whole rather than of particular classes.
+is. Because these per-class relations are weak, the difference seems to belong to the generated set as a whole
+rather than to particular classes.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \small
 \caption{Accuracy (\%) of real-only classifiers (seed 0) on the real validation images and on 5{,}000 SD
 class-prompt images (50 per class), and the second as a share of the first. At 5 images per class the
-scratch classifiers are close to chance (1\%), so their ratios are noisy.}
+classifiers trained from scratch are close to chance (1\%), so their ratios are noisy.}
 \label{tab:synthetic-accuracy}
 \begin{tabular}{llrrrr}
 \toprule
@@ -245,13 +250,13 @@ Initialization & Model & Images/class & Real val. & Generated & Ratio \\
 \midrule
 Pretrained & ResNet-50 & full & 84.22 & 78.24 & 0.93 \\
 Pretrained & ViT-B/16  & full & 88.62 & 85.84 & 0.97 \\
-Scratch    & ResNet-50 & full & 54.44 & 45.14 & 0.83 \\
-Scratch    & ViT-B/16  & full & 43.72 & 34.44 & 0.79 \\
+Random init. & ResNet-50 & full & 54.44 & 45.14 & 0.83 \\
+Random init. & ViT-B/16  & full & 43.72 & 34.44 & 0.79 \\
 \midrule
 Pretrained & ResNet-50 & 5 & 35.66 & 35.46 & 0.99 \\
 Pretrained & ViT-B/16  & 5 & 45.14 & 44.78 & 0.99 \\
-Scratch    & ResNet-50 & 5 & 8.60  & 6.00  & 0.70 \\
-Scratch    & ViT-B/16  & 5 & 7.74  & 6.72  & 0.87 \\
+Random init. & ResNet-50 & 5 & 8.60  & 6.00  & 0.70 \\
+Random init. & ViT-B/16  & 5 & 7.74  & 6.72  & 0.87 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -259,90 +264,98 @@ Scratch    & ViT-B/16  & 5 & 7.74  & 6.72  & 0.87 \\
 These results come from one seed per classifier.
 
 \paragraph{Generated images alone transfer less well from scratch.}
-A direct test of this distribution shift trains on the generated images alone, as many per class as the real
+A direct test of this gap trains on the generated images alone, as many per class as the real
 budget has, and scores the real test images (three seeds; Tables~\ref{tab:stage1-pretrained-accuracy-sd_prompt_only-test}
 and~\ref{tab:stage1-scratch-accuracy-sd_prompt_only-test}). Every such classifier is worse than its real-only counterpart, and
 the shortfall is larger from scratch at every budget. As a share of real-only test accuracy, pretrained
 classifiers trained on generated images reach 77\% (ResNet-50) and 91\% (ViT-B/16) at 5 images per class and
 46\% and 66\% with the full budget; from random initialization they reach 65\% and 69\%, and 34\% and 28\%.
-In all 10 budget and classifier cells the share is higher for the pretrained classifier. What a classifier
-learns from the generated images carries over to real images much better when its features come from
-ImageNet.
+In all 10 budget and classifier settings the share is higher for the pretrained classifier. What a classifier
+learns from generated images carries over to real images much better when it starts from ImageNet features.
 
 \paragraph{The generated images still carry useful information from scratch.}
 Averaging the predictions of a real-only classifier and a classifier trained on real and class-prompt images
-beats averaging two real-only classifiers of different seeds in all 12 cells from random initialization and
-in 11 of 13 pretrained cells, the other two inconclusive (Appendix~\ref{app:more-tables}). A classifier
-trained on the generated images alone makes such an ensemble worse in 17 of 20 cells. When the
+beats averaging two real-only classifiers of different seeds in all 12 settings from random initialization and
+in 11 of 13 pretrained settings, the other two inconclusive (Appendix~\ref{app:more-tables}). A classifier
+trained on the generated images alone makes such an ensemble worse in 17 of 20 settings. When the
 real-data member uses RandAugment, an SD member without augmentation no longer helps from scratch (2 gains,
-6 inconclusive, 4 losses in 12 cells), but an SD member with RandAugment does (9 gains in 10). The scratch
-classifiers thus learn something from the generated images that real images alone do not give them; what
-they lose is the regularization that RandAugment provides, which the results above show the generated
-images replace only at higher ratios.
+6 inconclusive, 4 losses in 12 settings), but an SD member with RandAugment does (9 gains in 10). The classifiers trained from scratch thus learn something from the generated images that real images alone do not give them; what
+they miss is the regularization that RandAugment provides, and the results above show that generated images
+replace it only at higher ratios.
 
 \subsection{Two further domains: Flowers-102 and HAM10000}
 \label{sec:results-stage3}
 The CIFAR-100 results come from one dataset at $32\times32$. We repeated the protocol on two datasets at
-$224\times224$ that sit at different distances from what Stable Diffusion draws well
-(Section~\ref{sec:method-stage3}): Flowers-102, photographs of a subject Stable Diffusion knows, and HAM10000,
-dermoscopy images it draws poorly. The headline condition is the one CIFAR-100 favoured, class-prompt images at
-5:1 with RandAugment, against the best of six conventional augmentations chosen on validation. Scores are
-balanced accuracy on the test set, five seeds per cell.
+$224\times224$ (Section~\ref{sec:method-stage3}): Flowers-102, photographs of a subject Stable Diffusion knows
+well, and HAM10000, dermoscopy images that it draws poorly. The main condition, fixed before Stage 3, is class-prompt images at 5:1 with RandAugment, the condition
+behind the largest CIFAR-100 gain (ResNet-50 at 5 images per class); on CIFAR-100 it was not the best choice in
+every setting. It is compared with the best of six conventional augmentations chosen on validation. Scores are
+balanced accuracy on the test set, five seeds per setting.
 
 Neither dataset reproduces the CIFAR-100 result (Tables~\ref{tab:stage3-flowers102-scores-pretrained-test}
 to~\ref{tab:stage3-ham10000-scores-scratch-test}). On Flowers-102, class-prompt images at 5:1 with RandAugment
-are below the best conventional augmentation in 10 of 12 cells and inconclusive in 2, with no gain; with a
+are below the best conventional augmentation in 10 of 12 settings and inconclusive in 2, with no gain; with a
 pretrained ResNet-50 at 5 images per class they reach 83.2\% against 89.5\% for AutoAugment. Even at 1:1 without
-augmentation, class-prompt images lower balanced accuracy below real-only in 9 of 12 cells, while conventional
-policies help: RandAugment and TrivialAugment improve on real-only in 10 of 12 cells each. On HAM10000, the
-headline condition is below the best conventional augmentation in 9 of 16 cells and inconclusive in 7.
+augmentation, class-prompt images lower balanced accuracy below real-only in 9 of 12 settings, while conventional
+policies help: RandAugment and TrivialAugment improve on real-only in 10 of 12 settings each. On HAM10000, the
+main condition is below the best conventional augmentation in 9 of 16 settings and inconclusive in 7.
 HAM10000 is also hard for conventional augmentation: no policy improves on real-only in more than 6 of 16
-cells, and AutoAugment's ImageNet policy lowers balanced accuracy in 9. Its seed-to-seed spread is large
-(standard deviations of the paired change of 2 to 5 points are common), so many of its cells are
+settings, and AutoAugment's ImageNet policy lowers balanced accuracy in 9. Its seed-to-seed spread is large
+(standard deviations of the paired change of 2 to 5 points are common), so many of its settings are
 inconclusive.
+
+Because 5:1 with RandAugment was not the best CIFAR-100 condition everywhere, we also let the validation set
+pick among the three class-prompt conditions (1:1, 1:1 with RandAugment, 5:1 with RandAugment), against the best
+conventional augmentation picked the same way (Table~\ref{tab:stage3-chosen}). This reanalysis was done after the
+test results were seen, so it is post hoc, but it uses only runs that already existed. It does not change the
+result: the chosen class-prompt condition never beats the chosen conventional one, with 0 gains, 8 losses and 4
+inconclusive settings on Flowers-102, and 0 gains, 5 losses and 11 inconclusive on HAM10000.
 
 The sample grids show two different failures (Figure~\ref{fig:stage3-samples}). In our samples the HAM10000 images
 are not dermoscopy: Stable Diffusion draws skin close-ups, faces and unrelated textures for the lesion names. The
 Flowers-102 images are realistic flowers, but for some classes not the named species: the hard-leaved pocket
 orchid comes out as a generic purple orchid, and the common dandelion often as a white seed head where the real
-images show the yellow flower. In a fine-grained task, an image that is a convincing flower of the wrong kind
-is a mislabelled training example.
+images show the yellow flower. When the classes are this similar, a convincing flower of the wrong species is simply a mislabelled training
+example.
 
 \paragraph{LoRA follow-up.}
-Both failures predict that a generator adapted to the real training images should do better. We tested this
-after seeing the results above, so it is a follow-up and not part of the fixed protocol: one LoRA adapter per
-budget, with the CIFAR-100 settings, fitted only on that budget's training images, 1:1 pools, and the same
+Both failures suggest that a generator adapted to the real training images should do better. We tested this
+after seeing the results above, so it is a follow-up and not part of the planned protocol: one LoRA adapter per
+budget, with the CIFAR-100 settings, fitted only on that budget's training images, 1:1 sets, and the same
 comparisons (Tables~\ref{tab:paper-flowers102-lora} and~\ref{tab:paper-ham10000-lora}).
-Because the adapters see very few images (35 for HAM10000 at 5 per class), each pool was first checked for
+Because the adapters see very few images (35 for HAM10000 at 5 per class), each set was first checked for
 memorization. Every generated image is compared with its nearest training image of the same class in the
 feature space of an ImageNet ResNet-50, and so is every held-out validation image; a rule fixed before any
-pool was generated flags a pool when more than 5\% of its images are closer to a training image than the
-held-out 99th percentile, or more than 1\% exceed a cosine similarity of 0.95. No Flowers-102 pool was flagged:
+set was generated flags a set when more than 5\% of its images are closer to a training image than the
+held-out 99th percentile, or more than 1\% exceed a cosine similarity of 0.95. No Flowers-102 set was flagged:
 0.0\%, 0.2\% and 0.3\% of the images are above the held-out 99th percentile at 2, 5 and 10 images per class, and
 the median similarity of the generated images (0.67 to 0.72) is below that of the held-out ones (0.76 to 0.84).
-No HAM10000 pool was flagged either: at 5, 10, 20 and 50 images per class, none of its images is closer to a
+No HAM10000 set was flagged either: at 5, 10, 20 and 50 images per class, none of its images is closer to a
 training image than the held-out 99th percentile. Samples and the closest pairs are in
 Appendix~\ref{app:samples} (Figures~\ref{fig:flowers-lora-nearest} and~\ref{fig:ham-lora-nearest}).
 
 On Flowers-102 the LoRA images are about as useful as the class-prompt ones: LoRA minus class-prompt images is a
-gain in 2 of 12 cells and inconclusive in 10, and LoRA images with RandAugment remain below the best
-conventional augmentation in 7 cells and inconclusive in 5. On HAM10000 adaptation matters from random
-initialization, where the LoRA images beat the class-prompt images in 4 of 8 cells (ResNet-50 at 5, 20 and 50
+gain in 2 of 12 settings and inconclusive in 10, and LoRA images with RandAugment remain below the best
+conventional augmentation in 7 settings and inconclusive in 5. On HAM10000 adaptation matters from random
+initialization, where the LoRA images beat the class-prompt images in 4 of 8 settings (ResNet-50 at 5, 20 and 50
 images per class by 7.2, 5.3 and 11.9 points, and ViT-B/16 at 5 by 2.1). Still, LoRA images with RandAugment
 never beat the best conventional augmentation on either dataset (HAM10000: 8 losses and 8 inconclusive of 16).
-Adapting the generator narrows the domain gap but does not close it at these budgets.
+The LoRA sets were run only at 1:1, with and without RandAugment, so this does not tell how LoRA images would do
+at 5:1 with RandAugment. At 1:1, adapting the generator narrows the gap between domains but does not close it at
+these budgets.
 
+\papertable{stage3_chosen}
 \resulttable{stage3_flowers102_scores_pretrained_test}
 \resulttable{stage3_flowers102_scores_scratch_test}
 \resulttable{stage3_ham10000_scores_pretrained_test}
 \resulttable{stage3_ham10000_scores_scratch_test}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=0.49\textwidth]{flowers102_sd15_prompt_samples.pdf}\hfill
-\includegraphics[width=0.49\textwidth]{ham10000_sd15_prompt_samples.pdf}
+\includegraphics[width=0.85\textwidth]{flowers102_sd15_prompt_samples.pdf}\\[4pt]
+\includegraphics[width=0.85\textwidth]{ham10000_sd15_prompt_samples.pdf}
 \caption{Example images (not a plot): real training images (left of each panel) and Stable Diffusion 1.5 class-prompt images (right) for
-ten Flowers-102 classes (left panel) and the seven HAM10000 classes (right panel), at $224\times224$ as used for
+ten Flowers-102 classes (top) and the seven HAM10000 classes (bottom), at $224\times224$ as used for
 training.}
 \label{fig:stage3-samples}
 \end{figure}

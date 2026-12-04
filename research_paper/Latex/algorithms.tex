@@ -1,0 +1,103 @@
+% Method pseudocode (Algorithms 1-5), input in the Method section. Each line was checked against
+% src/component: generate_sd, train_lora, generate_img2img, train_gan/generate_gan, train, data, mixing,
+% augment_results/stage3_results, pool_utility and pool_memorization.
+\begin{algorithm}[htbp]
+\caption{Construction of the generated image sets}\label{alg:sets}
+\begin{algorithmic}[1]
+\Require real training set $R_b$ ($b$ images per class); class names; templates $\tau_0,\dots,\tau_7$; Stable Diffusion 1.5 $M$ (DPM-Solver++, 25 steps, guidance 7.5); generation seed $g$
+\Ensure generated sets, each stored at the resolution of the real images
+\Statex \textbf{Class prompts} (no real images)
+\For{each class $c$ and index $i=0,\dots,N-1$}
+  \State $x \gets M\big(\tau_{i \bmod 8}(c);\ \text{negative prompt } n_{\mathrm{P}},\ \mathrm{seed}(g,c,i)\big)$
+  \State $G^{\mathrm{P}}_{c,i} \gets \Call{Reduce}{x}$
+\EndFor
+\Statex \textbf{LoRA} (one adapter per budget, fitted on $R_b$ only)
+\State add rank-8 adapter $\theta$ ($\alpha=8$) to the U-Net attention projections; freeze all other weights
+\For{$t=1,\dots,S_b$}
+  \State take the next 8 images of a seeded order that visits $R_b$ evenly; flip each at random; upsample to $512\times512$ (bicubic)
+  \State caption each with a random template and the identifier token before the class name
+  \State update $\theta$ on the noise-prediction MSE (AdamW, lr $10^{-4}$, weight decay $0.01$, 5\% linear warmup, then constant; clip $1.0$)
+\EndFor
+\State $G^{\mathrm{L}} \gets$ generate as for class prompts with $M_\theta$, identifier token, shorter negative prompt $n_{\mathrm{L}}$, and $N=b$ (450 for the full set)
+\Statex \textbf{Image-to-image edits} (CIFAR-100, $b \le 50$)
+\State order each class's source images so that those of budget 5 come first, then those added by 10, 20 and 50
+\State $G^{\mathrm{I}}_{c,i} \gets \Call{Reduce}{M_{\mathrm{img2img}}(\text{upsampled source } i,\ \tau_{i\bmod 8}(c);\ \text{strength } 0.5,\ n_{\mathrm{P}})}$
+\Statex \textbf{GAN} (CIFAR-100, $b=50$)
+\State train class-conditional StyleGAN2-ADA on $R_{50}$ until the discriminator has seen $2\times10^{7}$ real images
+\State keep the snapshot with the lowest FID to $R_{50}$; sample 450 images per class without truncation
+\Statex
+\Function{Reduce}{$x$}
+  \State \Return antialiased bicubic resize to $32\times32$ (CIFAR-100); otherwise short side to 256, then centre crop $224$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{Training one classifier run}\label{alg:run}
+\begin{algorithmic}[1]
+\Require $R_b$; generated set $G$; ratio $r$; condition (per-image policy $\mathcal{A}$, batch mixing $\mathcal{X}$, either may be empty); model; initialization; seed $s$; step budget $T$; validation set $V$; metric $m$
+\State $k \gets$ real images per class in $R_b$
+\State $D \gets R_b \cup \{G_{c,i} : i < rk\}$ \Comment{real-data conditions: $r=0$; SD-only: $R_b$ removed, $r=1$}
+\State initialize the classifier $f_\theta$ (ImageNet weights or random) with seed $s$; $\theta^\star \gets \varnothing$
+\For{$t=0,\dots,T-1$}
+  \State $B \gets$ next 128 items of the seeded sequence of epoch permutations of $D$
+  \State apply $\mathcal{A}$ to every image in $B$, real and generated, with a seed fixed by $s$ and the item's position
+  \State \textbf{if} $\mathcal{X}\neq\varnothing$ \textbf{then} $(B,y) \gets \mathcal{X}(B,y;\,s,t)$
+  \State resize $B$ to $224\times224$ (bilinear; CIFAR-100 only, Stage 3 images are stored at $224\times224$) and normalize with ImageNet statistics
+  \State update $\theta$: cross-entropy with label smoothing $0.1$, gradient clip $1.0$, bf16; linear warmup (first 5\% of $T$), then cosine decay
+  \If{$(t+1)$ is a multiple of $\lceil T/20\rceil$ \textbf{or} $t+1=T$}
+    \State evaluate $m$ and the loss on $V$
+    \State \textbf{if} $m$ is higher than the best so far, or equal with lower loss \textbf{then} $\theta^\star \gets \theta$
+  \EndIf
+\EndFor
+\State \Return $\theta^\star$ and its validation score
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{Selection, test evaluation and paired verdict for one dataset, budget, model and initialization}\label{alg:protocol}
+\begin{algorithmic}[1]
+\Require conventional conditions $\mathcal{C}$; generated-image conditions $\mathcal{S}$; seed set $K_c$ of each condition $c$; test set $E$
+\State learning rate from real-only pilot runs (seed 100, validation only); $T$ from the CIFAR-100 pilots, reused in Stage 3 for the same images per class
+\For{each condition $c$ (including real-only) and seed $s\in K_c$}
+  \State $\theta^\star_{c,s} \gets$ \Call{TrainRun}{$c, s$} \Comment{Algorithm~\ref{alg:run}}
+\EndFor
+\State $c^\star \gets \arg\max_{c\in\mathcal{C},\,|K_c|\ge3}$ mean validation score
+\State $g^\star \gets \arg\max_{c\in\mathcal{S},\,|K_c|\ge3}$ mean validation score
+\State freeze the protocol; score each $\theta^\star_{c,s}$ once on $E$, giving $A_{c,s}$
+\For{each planned (treatment, control) pair, including $(g^\star,c^\star)$}
+  \State $\Delta_s \gets A_{\mathrm{treatment},s}-A_{\mathrm{control},s}$ for $s$ in the shared seeds
+  \State verdict $\gets$ gain if all $\Delta_s>0$; loss if all $\Delta_s<0$; otherwise inconclusive
+  \State report mean $\Delta_s$, sample standard deviation, number of seeds and verdict
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{Does a quality measure pick the more useful generated set?}\label{alg:quality}
+\begin{algorithmic}[1]
+\Require sets P, L, I; measures $\mathcal{M}=\{$FID, precision, recall$\}$; per-seed test gain $\gamma_s$ over real-only
+\For{each budget $b$ and set}
+  \State compute every measure against a size-matched real reference; for $b\le50$ exclude the images of $R_b$
+\EndFor
+\For{each $\mu\in\mathcal{M}$, budget, model, initialization and pair of available sets $(a,a')$}
+  \State $d \gets$ mean of $\gamma_s(a)-\gamma_s(a')$ over shared seeds
+  \State skip ties; the comparison \emph{agrees} if the set that $\mu$ rates better is the one favoured by $d$
+\EndFor
+\For{each $\mu\in\mathcal{M}$}
+  \State report the share of agreeing comparisons
+  \State on pairs whose $\mu$-ranking changes across budgets, apply a two-sided binomial test against $1/2$
+\EndFor
+\State Holm-adjust the $p$-values over the measures that have such pairs
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{Memorization check of a Stage 3 LoRA set}\label{alg:memo}
+\begin{algorithmic}[1]
+\Require generated set $G$; training set $R_b$; validation set $V$; ImageNet ResNet-50 features $\phi$
+\State for every $x\in G\cup V$: $s(x) \gets \max_{r\in R_b,\ \mathrm{class}(r)=\mathrm{class}(x)} \cos\big(\phi(x),\phi(r)\big)$
+\State $q \gets$ 99th percentile of $\{s(v): v\in V\}$
+\State flag $G$ if more than 5\% of $x\in G$ have $s(x)>q$, or more than 1\% have $s(x)>0.95$
+\end{algorithmic}
+\end{algorithm}

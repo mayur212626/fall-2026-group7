@@ -1,0 +1,22 @@
+% Built from the result CSVs in reports/Latex_report/tables (no new runs); every value checked against them.
+\begin{table}[htbp]\centering\small
+\caption{CIFAR-100, SD img2img (1:1) against real-only: paired change in test accuracy (points), mean $\pm$ sample SD, three seeds. Pretrained: ImageNet weights; random: random initialization.}\label{tab:img2img}
+\begin{tabular}{lllrl}\toprule
+Initialization & Model & Images/class & Change & Verdict \\\midrule
+pretrained & ResNet-50 & 5 & $+5.44 \pm 0.61$ & gain \\
+pretrained & ResNet-50 & 10 & $+5.22 \pm 0.69$ & gain \\
+pretrained & ResNet-50 & 20 & $+5.03 \pm 0.65$ & gain \\
+pretrained & ResNet-50 & 50 & $+1.53 \pm 0.25$ & gain \\
+pretrained & ViT-B/16 & 5 & $+8.11 \pm 0.59$ & gain \\
+pretrained & ViT-B/16 & 10 & $+5.94 \pm 0.71$ & gain \\
+pretrained & ViT-B/16 & 20 & $+2.85 \pm 0.41$ & gain \\
+pretrained & ViT-B/16 & 50 & $+0.93 \pm 0.40$ & gain \\
+random & ResNet-50 & 5 & $+0.97 \pm 0.80$ & gain \\
+random & ResNet-50 & 10 & $+1.31 \pm 0.13$ & gain \\
+random & ResNet-50 & 20 & $+1.88 \pm 0.75$ & gain \\
+random & ResNet-50 & 50 & $+2.69 \pm 0.72$ & gain \\
+random & ViT-B/16 & 5 & $+0.74 \pm 0.27$ & gain \\
+random & ViT-B/16 & 10 & $+0.70 \pm 0.24$ & gain \\
+random & ViT-B/16 & 20 & $+1.50 \pm 0.44$ & gain \\
+random & ViT-B/16 & 50 & $+2.74 \pm 0.27$ & gain \\
+\bottomrule\end{tabular}\end{table}
