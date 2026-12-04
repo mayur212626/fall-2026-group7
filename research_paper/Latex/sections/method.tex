@@ -123,13 +123,13 @@ measure of uncertainty that resamples the validation images.
 
 
 
-\begin{figure}[htbp]
+\begin{sidewaysfigure}
 	\centering
-	\includegraphics[width=\textwidth]{pipeline-study.pdf}
+	\includegraphics[width=0.95\textheight]{pipeline-study.pdf}
 	\caption{Study pipeline. Each dataset is split once by a seeded manifest into nested budgets and a fixed
 	validation set, and its test set is scored once per run. Each training condition changes one thing in the
 	real-only control; the generated image sets (shaded) enter at 1:1, 2:1 or 5:1, with or without a
 	conventional policy, after the same resizing as the real images. ConvNeXt-T and the StyleGAN2-ADA set
 	(50 images per class) are used on CIFAR-100 only. SD-only training and the ensembles are not drawn.}
 	\label{fig:classification-design}
-\end{figure}
+\end{sidewaysfigure}

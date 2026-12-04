@@ -11,6 +11,7 @@
 \usepackage{booktabs}
 \usepackage{float}
 \usepackage[section]{placeins}
+\usepackage{rotating}
 \usepackage{xcolor}
 \usepackage{adjustbox}
 \usepackage{etoolbox}
@@ -80,9 +81,9 @@ The cloud computing used in this work (NVIDIA A10G instances on Amazon Web Servi
 \begin{itemize}
 \item \textbf{Funding.} No funding was received for this work.
 \item \textbf{Competing interests.} The authors have no competing interests to declare that are relevant to the content of this article.
-\item \textbf{Ethics approval and consent to participate.} Not applicable. The study uses only publicly available datasets (CIFAR-100, Flowers-102 and HAM10000); no new data were collected from human participants or animals.
+\item \textbf{Ethics approval and consent to participate.} Not applicable. The study uses only publicly available datasets (CIFAR-100, Flowers-102 and HAM10000); no new data were collected from human participants or animals. HAM10000 is a public, de-identified collection of dermoscopy images released for research \citep{tschandl2018ham10000}, and we used it under its terms.
 \item \textbf{Consent for publication.} Not applicable.
-\item \textbf{Data availability.} CIFAR-100, Flowers-102 and HAM10000 are publicly available from their original sources \citep{krizhevsky2009learning,nilsback2008automated,tschandl2018ham10000}. The split manifests with their seeds, the records of every generated image set, the per-run results and the result tables are in the code repository.
+\item \textbf{Data availability.} CIFAR-100, Flowers-102 and HAM10000 are publicly available from their original sources \citep{krizhevsky2009learning,nilsback2008automated,tschandl2018ham10000}. The split manifests with their seeds, the records of every generated image set, the per-run results and the result tables are in the code repository. The generated images themselves are not stored there because of their size; they can be generated again from the code with the recorded seeds.
 \item \textbf{Materials availability.} Not applicable.
 \item \textbf{Code availability.} The code, configurations and tests are available at \url{https://github.com/mayur212626/fall-2026-group7}.
 \item \textbf{Author contributions.} Mayur Patil: methodology, software (data splits, training pipeline and baselines), investigation and formal analysis (Stage 1 runs, SD-only training, uncertainty intervals, generated-image quality, StyleGAN2-ADA set, HAM10000 including its LoRA runs), writing (review and editing). Manoj Kodihalli Venkatesh: methodology, software, investigation and formal analysis (Stable Diffusion and LoRA sets, img2img set, ensembles and stacked augmentation, the sign-flip and quality-versus-usefulness analyses, Flowers-102, the Stage 3 LoRA follow-up with its memorization checks), writing (original draft). Amir Jafari: supervision and review. All authors read and approved the final manuscript.
