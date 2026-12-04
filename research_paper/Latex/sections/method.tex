@@ -79,8 +79,10 @@ compared with its nearest training image, in Inception features and in pixels, a
 held-out real images. In Inception features 0.1\% of the generated images are closer to a training image than
 the held-out 1st percentile, where 1\% would be expected by chance, and in pixels 1.5\%. The closest pairs, most
 of them in the \textit{cloud} (3.6\% of the class) and \textit{skunk} (3.3\%) classes, share pose and layout
-but they are not copies. The output of this check is in the repository
-(\texttt{reports/Latex\_report/tables/gan\_memorization\_check.json}). Samples of this set and of the img2img set are in Appendix~\ref{app:samples}.
+but they are not copies. The check is \texttt{src/component/gan\_memorization.py} (run with \texttt{python -m
+src.component.gan\_memorization}); a copy of its output is in
+\texttt{reports/Latex\_report/tables/gan\_memorization\_check.json}, and rerunning the script reproduces it
+exactly. Samples of this set and of the img2img set are in Appendix~\ref{app:samples}.
 
 \subsection{Stage 3 datasets}
 \label{sec:method-stage3}
