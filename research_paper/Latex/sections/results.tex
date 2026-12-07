@@ -107,8 +107,8 @@ per class.
 Finally we let the validation set choose, as a practitioner would: in each setting, the best condition that uses
 generated images against the best conventional one, both by mean validation accuracy
 (Tables~\ref{tab:augment-best-pretrained-test} and~\ref{tab:augment-best-scratch-test}). The number of candidates differs between settings, so we report the two groups separately. In the 8 settings
-where all six conventional augmentations and the stacked conditions were run (pretrained at 5, 20 and 50 images
-per class, and from random initialization at 5), the generated-image choice wins in all 8, by up to 14.9 points
+where the stacked conditions were run (pretrained at 5, 20 and 50 images per class, and from random
+initialization at 5), the generated-image choice wins in all 8, by up to 14.9 points
 (ResNet-50 at 5 images per class: class-prompt images at 5:1 with RandAugment against RandAugment). In the other
 12 settings fewer candidates were run on both sides; there it wins in 8, loses in 3 and is inconclusive in 1. The
 losses are both pretrained classifiers and ResNet-50 from random initialization on the full training set ($-0.2$,

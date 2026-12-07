@@ -33,7 +33,7 @@ points for ResNet-50 and 14.2 for ViT-B/16, in line with earlier work~\citep{he2
 initialization the same images still beat real-only training, but they lose to RandAugment in 9 of 10 settings,
 and ConvNeXt-T shows the same flip. Generated images add to conventional augmentation rather than replace it:
 when the validation set chooses the best condition on each side, the generated-image choice beats the best
-conventional augmentation in all 8 settings where all six conventional augmentations were run, and in 8 of the
+conventional augmentation in all 8 settings where the stacked conditions were run, and in 8 of the
 other 12. For our three CIFAR-100 generated sets, the usual quality measures point the wrong way: FID and recall give
 the best scores to the sets that look most like the real images, and those sets help the least, consistent with
 earlier findings that FID does not predict augmentation gains~\citep{li2026diffusion}. Finally, the benefit does not carry
