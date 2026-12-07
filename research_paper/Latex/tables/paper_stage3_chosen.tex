@@ -1,0 +1,34 @@
+% Built from the result CSVs in reports/Latex_report/tables (no new runs); every value checked against them.
+\begin{table}[htbp]\centering\small
+\caption{Stage 3 reanalysis: the best of three class-prompt conditions against the best of six conventional ones, both chosen by mean validation balanced accuracy; paired change in test balanced accuracy (points), five seeds. A post hoc reanalysis, chosen after the Stage 3 test results were seen. RA: RandAugment, TA: TrivialAugment, AA: AutoAugment; random: random initialization.}\label{tab:stage3-chosen}
+\begin{tabular}{llllllrl}\toprule
+Dataset & Init. & Model & $b$ & Conventional & Generated & Change & Verdict \\\midrule
+Flowers & pretrained & ResNet-50 & 2 & RA & SD 1:1+RA & $+0.32 \pm 1.38$ & inconclusive \\
+Flowers & pretrained & ResNet-50 & 5 & AA & SD 1:1+RA & $-1.95 \pm 0.70$ & loss \\
+Flowers & pretrained & ResNet-50 & 10 & AugMix & SD 1:1+RA & $-1.12 \pm 0.40$ & loss \\
+Flowers & pretrained & ViT-B/16 & 2 & TA & SD 1:1+RA & $+0.45 \pm 1.08$ & inconclusive \\
+Flowers & pretrained & ViT-B/16 & 5 & TA & SD 1:1+RA & $-1.27 \pm 0.57$ & loss \\
+Flowers & pretrained & ViT-B/16 & 10 & RA & SD 1:1+RA & $-2.07 \pm 0.48$ & loss \\
+Flowers & random & ResNet-50 & 2 & TA & SD 5:1+RA & $+0.40 \pm 0.61$ & inconclusive \\
+Flowers & random & ResNet-50 & 5 & RA & SD 1:1+RA & $-4.37 \pm 1.52$ & loss \\
+Flowers & random & ResNet-50 & 10 & RA & SD 1:1+RA & $-2.72 \pm 1.10$ & loss \\
+Flowers & random & ViT-B/16 & 2 & RA & SD 5:1+RA & $-0.35 \pm 0.78$ & inconclusive \\
+Flowers & random & ViT-B/16 & 5 & RA & SD 1:1+RA & $-1.30 \pm 0.73$ & loss \\
+Flowers & random & ViT-B/16 & 10 & RA & SD 1:1+RA & $-1.59 \pm 0.80$ & loss \\
+HAM & pretrained & ResNet-50 & 5 & AugMix & SD 1:1+RA & $-2.84 \pm 6.28$ & inconclusive \\
+HAM & pretrained & ResNet-50 & 10 & AugMix & SD 5:1+RA & $-2.16 \pm 2.65$ & inconclusive \\
+HAM & pretrained & ResNet-50 & 20 & TA & SD 1:1 & $-0.36 \pm 4.71$ & inconclusive \\
+HAM & pretrained & ResNet-50 & 50 & CutMix & SD 1:1 & $-1.01 \pm 2.97$ & inconclusive \\
+HAM & pretrained & ViT-B/16 & 5 & RA & SD 5:1+RA & $-3.06 \pm 2.11$ & loss \\
+HAM & pretrained & ViT-B/16 & 10 & RA & SD 5:1+RA & $-0.57 \pm 3.01$ & inconclusive \\
+HAM & pretrained & ViT-B/16 & 20 & Mixup & SD 1:1+RA & $-3.73 \pm 3.49$ & inconclusive \\
+HAM & pretrained & ViT-B/16 & 50 & CutMix & SD 1:1 & $-2.88 \pm 2.77$ & inconclusive \\
+HAM & random & ResNet-50 & 5 & TA & SD 1:1+RA & $-9.18 \pm 1.52$ & loss \\
+HAM & random & ResNet-50 & 10 & TA & SD 1:1+RA & $-9.55 \pm 1.97$ & loss \\
+HAM & random & ResNet-50 & 20 & TA & SD 5:1+RA & $-8.97 \pm 1.04$ & loss \\
+HAM & random & ResNet-50 & 50 & TA & SD 5:1+RA & $-10.12 \pm 4.85$ & loss \\
+HAM & random & ViT-B/16 & 5 & RA & SD 5:1+RA & $-0.43 \pm 1.50$ & inconclusive \\
+HAM & random & ViT-B/16 & 10 & AugMix & SD 5:1+RA & $-3.54 \pm 2.61$ & inconclusive \\
+HAM & random & ViT-B/16 & 20 & Mixup & SD 1:1+RA & $-2.09 \pm 4.71$ & inconclusive \\
+HAM & random & ViT-B/16 & 50 & TA & SD 1:1+RA & $-0.96 \pm 2.83$ & inconclusive \\
+\bottomrule\end{tabular}\end{table}

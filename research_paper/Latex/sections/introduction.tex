@@ -1,56 +1,58 @@
 \section{Introduction}
 \label{sec:intro}
 
-Labelled images are expensive, while a text-to-image model produces as many as one asks for, each with its
+Labelled images are expensive, while a text-to-image model can produce as many as we ask for, each with its
 label. Adding generated images to a small real training set is therefore an obvious way to make up for scarce
 data, and it often helps~\citep{he2023synthetic,trabucco2024effective,azizi2023synthetic}. But a generated image
-stands in for a real one only if it shows what the class looks like in the target data, and generated images
-differ from real ones in style, detail and sometimes content. Whether adding them helps depends on the setting,
-and the practical question is when.
+can only stand in for a real one if it shows what the class looks like in the target data, and generated images
+differ from real ones in style, detail and sometimes content. So whether they help depends on the setting, and
+the practical question is when.
 
-Two things are known. Generated images help most when real data is scarce, and the gain shrinks as real data
-grows~\citep{he2023synthetic}. And generator-quality measures such as FID predict poorly how useful generated
-images are for training a classifier~\citep{ravuri2019classification}, also for diffusion-based
-augmentation~\citep{li2026diffusion}. Less is known about which generated set to use, how generated images
-compare with conventional augmentation, which costs almost nothing, and whether the answer depends on how the
-classifier is initialized. A recent systematic study of diffusion-based augmentation~\citep{li2026diffusion}
-starts from ImageNet weights for some datasets and trains from scratch on others, so it cannot separate the two,
-and it has no RandAugment control.
+Two things are already known. Generated images help most when real data is scarce, and the gain shrinks as the
+real data grows~\citep{he2023synthetic}. And generator-quality measures such as FID are poor predictors of how
+useful generated images are for training a classifier~\citep{ravuri2019classification}, including for
+diffusion-based augmentation~\citep{li2026diffusion}. Less is known about three things: which generated set to
+use, how generated images compare with conventional augmentation, which costs almost nothing, and whether the
+answer depends on how the classifier is initialized. A recent systematic study of diffusion-based
+augmentation~\citep{li2026diffusion} starts from ImageNet weights on some datasets and trains from scratch on
+others, so it cannot separate the two effects, and it has no RandAugment control.
 
-We address these questions in a controlled benchmark. On CIFAR-100~\citep{krizhevsky2009learning} with 5 to 50
-real images per class and the full training set, ResNet-50, ViT-B/16 and ConvNeXt-T are trained from ImageNet
-weights and from random initialization, under real-only training, six conventional augmentations, and four
-generated sets: Stable Diffusion with class prompts, Stable Diffusion with a LoRA adapter fitted to each budget's
-real images, img2img edits of those real images, and a class-conditional GAN trained only on the real images.
-Every condition of a budget uses the same recipe and number of optimizer steps, every comparison is paired by
-training seed, and the test set is scored once, after the protocol was fixed. Two further datasets at
-$224\times224$, Flowers-102 and HAM10000, test whether the findings carry over to a fine-grained and a medical
-domain.
+We study these questions in a controlled benchmark. On CIFAR-100~\citep{krizhevsky2009learning}, with 5 to 50
+real images per class and with the full training set, we train ResNet-50, ViT-B/16 and ConvNeXt-T both from
+ImageNet weights and from random initialization. Each is trained on real images only, with six conventional
+augmentations, and with four generated sets: Stable Diffusion with class prompts, Stable Diffusion with a LoRA
+adapter fitted to each budget's real images, img2img edits of those real images, and a class-conditional GAN
+trained only on the real images. All conditions at a given budget use the same recipe and the same number of
+training steps, every comparison is paired by training seed, and the test set is scored only once, after the
+protocol was fixed. Two more datasets at $224\times224$, Flowers-102 and HAM10000, test whether the findings carry
+over to a fine-grained and a medical domain.
 
 \paragraph{Findings.}
 With pretrained classifiers and 5 images per class, class-prompt images raise CIFAR-100 test accuracy by 11.3
 points for ResNet-50 and 14.2 for ViT-B/16, in line with earlier work~\citep{he2023synthetic}. From random
-initialization the same images still help over real-only training but lose to RandAugment in 9 of 10 cells, and
-ConvNeXt-T shows the same flip. Generated images add to conventional augmentation rather than replace it:
-stacked on a policy and at five generated images per real image, the best generated-image condition beats the
-best conventional augmentation, both chosen on validation, in 16 of 20 cells. The usual quality measures point
-the wrong way: FID and recall rate best the generated sets closest to the real images, and those sets help
-least. Finally, the benefit does not carry to every domain. On Flowers-102, where Stable Diffusion draws
-realistic flowers but sometimes of the wrong species, and on HAM10000, whose dermoscopy images it did not draw
-in our samples, the recipe that won on CIFAR-100 never beats the best conventional augmentation, with or without LoRA
-adaptation.
+initialization the same images still beat real-only training, but they lose to RandAugment in 9 of 10 settings,
+and ConvNeXt-T shows the same flip. Generated images add to conventional augmentation rather than replace it:
+when the validation set chooses the best condition on each side, the generated-image choice beats the best
+conventional augmentation in all 8 settings where the stacked conditions were run, and in 8 of the
+other 12. For our three CIFAR-100 generated sets, the usual quality measures point the wrong way: FID and recall give
+the best scores to the sets that look most like the real images, and those sets help the least, consistent with
+earlier findings that FID does not predict augmentation gains~\citep{li2026diffusion}. Finally, the benefit does not carry
+over to every domain. On Flowers-102, where Stable Diffusion draws realistic flowers but sometimes of the wrong
+species, and on HAM10000, whose dermoscopy images it did not draw in our samples, class-prompt images at 5:1 with
+RandAugment never beat the best conventional augmentation, and neither do LoRA images at 1:1 with RandAugment or
+any class-prompt condition chosen on validation.
 
 \paragraph{Contributions.}
 \begin{itemize}
 	\item A controlled benchmark of generated-image augmentation on three datasets and three architectures, with
-	matched step budgets, six conventional controls, paired seeds and a single test-set evaluation
+	equal training steps, six conventional baselines, paired seeds and a single test-set evaluation
 	(Sections~\ref{sec:method} and~\ref{sec:setup}).
 	\item Evidence that the classifier's initialization decides whether generated images beat conventional
-	augmentation, with tests of why: features learned from scratch recognize the generated images less well
+	augmentation, with tests of the reason: features learned from scratch recognize the generated images less well
 	(Sections~\ref{sec:results-flip} and~\ref{sec:sign-flip}).
 	\item Evidence that generated images are most useful on top of conventional augmentation and at higher ratios
 	(Sections~\ref{sec:results-ratio} and~\ref{sec:results-augment}).
-	\item Evidence that FID, precision and recall do not predict which generated set helps, and that the CIFAR-100
-	benefit does not transfer to a fine-grained or a medical dataset (Sections~\ref{sec:pool-utility}
+	\item Evidence that, for our three generated sets, FID, precision and recall do not predict which set helps,
+	and that the CIFAR-100 benefit does not transfer to a fine-grained or a medical dataset (Sections~\ref{sec:pool-utility}
 	and~\ref{sec:results-stage3}).
 \end{itemize}

@@ -1,24 +1,25 @@
 \section{Validation results and uncertainty}
 \label{app:validation}
 
-% Validation tables moved from the report; the main text uses the test set.
+These tables give the Stage 1 changes against RandAugment on the validation set, which was used to select
+checkpoints and conditions; the test-set versions of the same comparisons are in Section~\ref{sec:results}. In
+these report tables ``scratch'' means random initialization and ``synthetic'' means generated images.
 
 \resulttable{stage1_pretrained_accuracy_vs_randaugment}
 \resulttable{stage1_scratch_accuracy_vs_randaugment}
 
 \section{Seed intervals and image bootstrap}
 \label{app:bootstrap}
-% Moved from the report's error analysis (validation predictions; no retraining, test set unused).
 % The counts below describe the two bootstrap tables as they were generated (Stage 1 validation runs).
 The verdicts from the seed rule hold up under a second, image-level measure of uncertainty, computed from the
 validation predictions stored with every Stage 1 run (no retraining; the test set is not used).
 Tables~\ref{tab:stage1-pretrained-bootstrap} and~\ref{tab:stage1-scratch-bootstrap} give each paired change with a
 95\% percentile bootstrap interval over the 5{,}000 validation images (10{,}000 resamples, the same images for
 every seed and both conditions). The interval measures image-sampling noise, while the seed SD in the paired
-tables measures training noise. The two agree in 115 of 120 model, budget and comparison cells; in the other
-five the mean change is below 2.5 points, and below one point in the pretrained arm. The 95\% t-interval over
+tables measures training noise. The two agree in 115 of 120 model, budget and comparison settings; in the other
+five the mean change is below 2.5 points, and below one point for pretrained classifiers. The 95\% t-interval over
 training seeds, shown under each row, is stricter when there are only three seeds ($t=4.30$): it confirms the
-verdict of all 30 cells with five seeds and of 72 of the 90 cells with three, and the other 18 become
+verdict of all 30 settings with five seeds and of 72 of the 90 settings with three, and the other 18 become
 inconclusive. Neither interval is the total uncertainty: the seed interval holds the validation images fixed
 and the bootstrap holds the trained models fixed, so the two are read side by side rather than combined.
 
@@ -28,7 +29,7 @@ and the bootstrap holds the trained models fixed, so the two are read side by si
 \section{Per-superclass changes}
 \label{app:superclass}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.85\textwidth]{stage1_pretrained_b5_sd_prompt_vs_real_only_superclasses.pdf}
 	\includegraphics[width=0.85\textwidth]{stage1_scratch_b5_sd_prompt_vs_randaugment_superclasses.pdf}
@@ -39,37 +40,37 @@ and the bootstrap holds the trained models fixed, so the two are read side by si
 \section{Generated samples}
 \label{app:samples}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.8\textwidth]{sd15_prompt_samples.pdf}
-	\caption{Example images (not a plot): samples of the class-prompt pool (pretrained Stable Diffusion 1.5, 32$\times$32 as used for training).}
+	\caption{Example images (not a plot): samples of the class-prompt set (pretrained Stable Diffusion 1.5, 32$\times$32 as used for training).}
 	\label{fig:sd-samples}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.8\textwidth]{sd15_lora_b5_samples.pdf}
-	\caption{Example images (not a plot): samples of the LoRA pool of the 5-images-per-class budget (CIFAR-100, 32$\times$32 as used for training).}
+	\caption{Example images (not a plot): samples of the LoRA set of the 5-images-per-class budget (CIFAR-100, 32$\times$32 as used for training).}
 	\label{fig:lora-samples}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.8\textwidth]{sd15_lora_flowers102_b5_samples.pdf}
-	\caption{Example images (not a plot), Flowers-102: real training images and samples of the LoRA pool of the 5-images-per-class budget.}
+	\caption{Example images (not a plot), Flowers-102: real training images and samples of the LoRA set of the 5-images-per-class budget.}
 	\label{fig:flowers-lora-samples}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.8\textwidth]{sd15_lora_flowers102_b5_nearest.pdf}
-	\caption{Example images (not a plot). Memorization check, Flowers-102 LoRA pool at 5 images per class: the eight generated images most
+	\caption{Example images (not a plot). Memorization check, Flowers-102 LoRA set at 5 images per class: the eight generated images most
 	similar to a training image of their class (top, with the cosine similarity of ImageNet ResNet-50 features)
 	and that training image (bottom).}
 	\label{fig:flowers-lora-nearest}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.8\textwidth]{sd15_img2img_samples.pdf}
 	\caption{Example images (not a plot): real training images of ten CIFAR-100 classes and their Stable Diffusion img2img edits (strength 0.5),
@@ -77,25 +78,25 @@ and the bootstrap holds the trained models fixed, so the two are read side by si
 	\label{fig:img2img-samples}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.8\textwidth]{stylegan2ada_b50_samples.pdf}
 	\caption{Example images (not a plot): real training images of ten CIFAR-100 classes and samples of the class-conditional StyleGAN2-ADA trained
 	on the 5{,}000 images of the 50-images-per-class budget, $32\times32$.}
 	\label{fig:gan-samples}
 \end{figure}
-\begin{figure}[H]
+\begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.8\textwidth]{sd15_lora_ham10000_b50_samples.pdf}
 	\caption{Example images (not a plot), HAM10000: real training images of the seven classes (left) and samples of
-	the LoRA pool of the 50-images-per-class budget (right).}
+	the LoRA set of the 50-images-per-class budget (right).}
 	\label{fig:ham-lora-samples}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[htbp]
 	\centering
 	\includegraphics[width=0.8\textwidth]{sd15_lora_ham10000_b50_nearest.pdf}
-	\caption{Example images (not a plot). Memorization check, HAM10000 LoRA pool at 50 images per class: the eight
+	\caption{Example images (not a plot). Memorization check, HAM10000 LoRA set at 50 images per class: the eight
 	generated images most similar to a training image of their class (top, with the cosine similarity of ImageNet
 	ResNet-50 features) and that training image (bottom). The highest similarity is 0.87; no generated image at any
 	budget (5, 10, 20, 50) is above the held-out 99th percentile (0.92 to 0.93) or the 0.95 near-copy threshold.
@@ -111,6 +112,7 @@ and the bootstrap holds the trained models fixed, so the two are read side by si
 \papertable{policies}
 \papertable{mixing}
 \papertable{ensemble}
+\papertable{img2img}
 \resulttable{stage1_pretrained_test_accuracy_sd_prompt_only}
 \resulttable{stage1_scratch_test_accuracy_sd_prompt_only}
 \papertable{flowers102_conventional}
